@@ -122,13 +122,12 @@
                         }
                     }
 
-                    // Pembeli boleh menawar selama produk masih dijual, menerima
-                    // tawaran, dan tidak ada transaksi yang sedang berjalan.
-                    // Order `selesai` tidak menghalangi pembelian ulang.
+                    // Pembeli boleh menawar selama produk masih dijual dan tidak
+                    // ada transaksi yang sedang berjalan. Order `selesai` tidak
+                    // menghalangi pembelian ulang.
                     $isBuyerHere = (string) $conversation->buyer_id === (string) auth()->id();
                     $canOffer = $isBuyerHere
                         && $conversation->product?->status === \App\Models\Product::STATUS_DIJUAL
-                        && $conversation->product?->is_negotiable
                         && $activeOrder === null;
 
                     // Jumlah tombol aksi di bar kanan (ulasan + selesaikan +

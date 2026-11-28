@@ -89,7 +89,7 @@ class ProductController extends Controller
             ->where('name', 'like', "%{$q}%")
             ->take(3)
             ->get()
-            ->map(fn(Category $cat): array => [
+            ->map(fn (Category $cat): array => [
                 'name' => $cat->name,
                 'slug' => $cat->slug,
                 'url' => route('products.index', ['kategori' => [$cat->slug]]),
@@ -102,10 +102,10 @@ class ProductController extends Controller
             ->latest()
             ->take(6)
             ->get()
-            ->map(fn(Product $product): array => [
+            ->map(fn (Product $product): array => [
                 'id' => $product->id,
                 'judul' => $product->judul,
-                'harga' => 'Rp ' . number_format((int) $product->harga, 0, ',', '.'),
+                'harga' => 'Rp '.number_format((int) $product->harga, 0, ',', '.'),
                 'kota' => $product->kota ?: 'Sekitar Kampus',
                 'kondisi' => $product->kondisi,
                 'category' => $product->category?->name ?? 'Produk',
@@ -155,17 +155,17 @@ class ProductController extends Controller
 
         $query = Product::with(['primaryImage', 'user', 'category', 'codAreas'])
             ->dijual()
-            ->when($q !== '', fn(Builder $qb) => $qb->cari($q))
+            ->when($q !== '', fn (Builder $qb) => $qb->cari($q))
             ->when($selectedKategori !== [], function (Builder $qb) use ($selectedKategori): void {
-                $qb->whereHas('category', fn(Builder $cq) => $cq->whereIn('slug', $selectedKategori));
+                $qb->whereHas('category', fn (Builder $cq) => $cq->whereIn('slug', $selectedKategori));
             })
             ->when($selectedKondisi !== [], function (Builder $qb) use ($selectedKondisi): void {
                 $lowered = array_map('mb_strtolower', $selectedKondisi);
                 $qb->whereIn(DB::raw('LOWER(kondisi)'), $lowered);
             })
-            ->when($minPrice !== null && $minPrice !== '' && is_numeric($minPrice), fn(Builder $qb) => $qb->where('harga', '>=', (int) $minPrice))
-            ->when($maxPrice !== null && $maxPrice !== '' && is_numeric($maxPrice), fn(Builder $qb) => $qb->where('harga', '<=', (int) $maxPrice))
-            ->when($negoOnly, fn(Builder $qb) => $qb->where('is_negotiable', true));
+            ->when($minPrice !== null && $minPrice !== '' && is_numeric($minPrice), fn (Builder $qb) => $qb->where('harga', '>=', (int) $minPrice))
+            ->when($maxPrice !== null && $maxPrice !== '' && is_numeric($maxPrice), fn (Builder $qb) => $qb->where('harga', '<=', (int) $maxPrice))
+            ->when($negoOnly, fn (Builder $qb) => $qb->where('is_negotiable', true));
 
         // Jika filter lokasi aktif atau urutkan terdekat dipilih
         if ($activeKota !== '' || $radiusKm !== null || $sort === 'terdekat') {
@@ -192,10 +192,10 @@ class ProductController extends Controller
             $sorted = match ($sort) {
                 'termurah' => $all->sortBy('harga'),
                 'termahal' => $all->sortByDesc('harga'),
-                'terdekat' => $all->sortBy(fn(Product $p): array => [
+                'terdekat' => $all->sortBy(fn (Product $p): array => [
                     $p->distance_km ?? 9999.0,
                     $this->matchesLocationKeywords($p, $locationKeywords) ? 0 : 1,
-                    - ($p->created_at?->timestamp ?? 0),
+                    -($p->created_at?->timestamp ?? 0),
                 ]),
                 default => $all->sortByDesc('created_at'),
             };
@@ -242,7 +242,8 @@ class ProductController extends Controller
      * atau pilihan eksplisit pengguna di navbar (session user_location).
      *
      * @return array{kota: ?string, lat: ?float, lng: ?float}
-     */ private function resolveUserLocation(Request $request): array
+     */
+    private function resolveUserLocation(Request $request): array
     {
         if ($request->has('kota')) {
             $rawCity = trim((string) $request->query('kota', ''));
@@ -403,8 +404,8 @@ class ProductController extends Controller
 
         if ($files->count() > ProductImageStorage::MAX_IMAGES) {
             return $this->error(
-                'Maksimal gambar yang dapat diunggah adalah ' . ProductImageStorage::MAX_IMAGES . ' gambar.',
-                ['images' => ['Maksimal gambar yang dapat diunggah adalah ' . ProductImageStorage::MAX_IMAGES . ' gambar.']],
+                'Maksimal gambar yang dapat diunggah adalah '.ProductImageStorage::MAX_IMAGES.' gambar.',
+                ['images' => ['Maksimal gambar yang dapat diunggah adalah '.ProductImageStorage::MAX_IMAGES.' gambar.']],
                 $request,
             );
         }
@@ -484,7 +485,7 @@ class ProductController extends Controller
     private function invalidUploadError(Request $request): JsonResponse|RedirectResponse|null
     {
         $file = collect((array) $request->file('images'))
-            ->first(fn($item): bool => $item instanceof UploadedFile && ! $item->isValid());
+            ->first(fn ($item): bool => $item instanceof UploadedFile && ! $item->isValid());
 
         if (! $file instanceof UploadedFile) {
             return null;
@@ -551,11 +552,10 @@ class ProductController extends Controller
             'cod_lat' => ['nullable', 'numeric'],
             'cod_lng' => ['nullable', 'numeric'],
             'patokan_lokasi' => ['nullable', 'string', 'max:255'],
-            'is_negotiable' => ['sometimes', 'boolean'],
             'cover_image_id' => ['nullable', 'integer'],
             'delete_images' => ['nullable', 'array'],
             'delete_images.*' => ['integer'],
-            'images' => ['nullable', 'array', 'max:' . ProductImageStorage::MAX_IMAGES],
+            'images' => ['nullable', 'array', 'max:'.ProductImageStorage::MAX_IMAGES],
             'images.*' => ['image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
         ], [
             'images.*.mimes' => 'Format gambar harus JPG, PNG, atau WebP.',
@@ -563,7 +563,7 @@ class ProductController extends Controller
         ]);
 
         $newFiles = $this->images->validFiles($request->file('images'));
-        $deleteIds = collect($validated['delete_images'] ?? [])->map(fn($id) => (int) $id)->all();
+        $deleteIds = collect($validated['delete_images'] ?? [])->map(fn ($id) => (int) $id)->all();
 
         $product->load('images');
         $remainingExisting = $product->images->whereNotIn('id', $deleteIds);
@@ -577,7 +577,7 @@ class ProductController extends Controller
 
         if ($totalPhotos > ProductImageStorage::MAX_IMAGES) {
             return back()
-                ->withErrors(['images' => 'Maksimal total gambar produk adalah ' . ProductImageStorage::MAX_IMAGES . ' gambar.'])
+                ->withErrors(['images' => 'Maksimal total gambar produk adalah '.ProductImageStorage::MAX_IMAGES.' gambar.'])
                 ->withInput();
         }
 
@@ -597,7 +597,6 @@ class ProductController extends Controller
                     'deskripsi' => $validated['deskripsi'],
                     'kota' => $validated['kota'],
                     'patokan_lokasi' => $validated['patokan_lokasi'] ?? null,
-                    'is_negotiable' => $request->boolean('is_negotiable', $product->is_negotiable),
                 ]);
 
                 // Update titik lokasi COD jika tersedia

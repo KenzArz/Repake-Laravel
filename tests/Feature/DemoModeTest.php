@@ -306,6 +306,14 @@ test('demo panel shows the seeded persona display names', function () {
         ->assertSee(config('demo.names.admin'));
 });
 
+test('all seeded demo products can be negotiated', function () {
+    config(['demo.enabled' => true]);
+    $this->seed(DemoSeeder::class);
+
+    expect(Product::query()->where('is_negotiable', false)->count())->toBe(0)
+        ->and(Product::query()->count())->toBeGreaterThan(0);
+});
+
 test('demo seeder uses unsplash product photos and local banner assets', function () {
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
