@@ -464,7 +464,7 @@ class DemoSeeder extends Seeder
                 'deskripsi' => 'Kemeja flanel motif kotak ukuran M, bahan adem, kancing lengkap. Ada bekas pemakaian wajar.',
                 'kota' => 'Karawang',
                 'patokan_lokasi' => 'Kampus 2 UNSIKA Klari',
-                'is_negotiable' => false,
+                'is_negotiable' => true,
                 'gambar' => 'https://images.unsplash.com/photo-1611312449412-6cefac5dc3e4?auto=format&fit=crop&w=800&q=80',
             ],
             'meja-belajar' => [
@@ -548,7 +548,7 @@ class DemoSeeder extends Seeder
                 'deskripsi' => 'Helm KYT half face ukuran L, busa masih tebal, visor bening ada baret halus. Sudah dicuci.',
                 'kota' => 'Karawang',
                 'patokan_lokasi' => 'Kampus 1 UNSIKA Telukjambe',
-                'is_negotiable' => false,
+                'is_negotiable' => true,
                 'gambar' => 'https://images.unsplash.com/photo-1590506995460-d0d9892b54da?auto=format&fit=crop&w=800&q=80',
             ],
             'tumbler-corkcicle' => [
@@ -560,7 +560,7 @@ class DemoSeeder extends Seeder
                 'deskripsi' => 'Tumbler Corkcicle 750ml, tahan panas dan dingin, tutup rapat. Baru dipakai beberapa kali.',
                 'kota' => 'Jakarta Selatan',
                 'patokan_lokasi' => 'Blok M Hub',
-                'is_negotiable' => false,
+                'is_negotiable' => true,
                 'gambar' => 'https://images.unsplash.com/photo-1544003484-3cd181d17917?auto=format&fit=crop&w=800&q=80',
             ],
         ];

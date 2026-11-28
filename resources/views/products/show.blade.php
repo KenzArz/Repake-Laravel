@@ -342,13 +342,13 @@
                                 </button>
                             </form>
 
-                            {{-- Tawar Harga (hanya bila produk bisa dinegosiasikan) --}}
+                            {{-- Tawar Harga --}}
                             @if ($activeOrder !== null)
                                 <button type="button" disabled
                                     class="h-10 w-full cursor-not-allowed rounded-lg border border-neutral-200 bg-neutral-50 text-xs font-semibold text-neutral-400 sm:text-sm">
                                     Transaksi sedang berjalan
                                 </button>
-                            @elseif ($product->is_negotiable)
+                            @else
                                 <form method="POST" action="{{ Route::has('chat.store') ? route('chat.store') : '#' }}"
                                     class="flex w-full items-center">
                                     @csrf
@@ -362,11 +362,6 @@
                                         Tawar Harga
                                     </button>
                                 </form>
-                            @else
-                                <button type="button" disabled
-                                    class="h-10 w-full cursor-not-allowed rounded-lg border border-neutral-200 bg-neutral-50 text-xs font-semibold text-neutral-400 sm:text-sm">
-                                    Penjual tidak menerima tawaran harga
-                                </button>
                             @endif
                         @endauth
 
@@ -378,12 +373,10 @@
                                 </svg>
                                 <span>Chat Penjual</span>
                             </button>
-                            @if ($product->is_negotiable)
-                                <button type="button" data-open-login
-                                    class="w-full rounded-lg bg-lime-400 py-3 text-xs font-bold text-neutral-900 transition hover:bg-lime-500 sm:text-sm">
-                                    Tawar Harga
-                                </button>
-                            @endif
+                            <button type="button" data-open-login
+                                class="w-full rounded-lg bg-lime-400 py-3 text-xs font-bold text-neutral-900 transition hover:bg-lime-500 sm:text-sm">
+                                Tawar Harga
+                            </button>
                         @endguest
                     </div>
                 @endif

@@ -144,7 +144,6 @@ class ChatController extends Controller
             $product = $conversation->product;
             abort_if($product === null, 404, 'Produk tidak ditemukan.');
             abort_if($product->status !== Product::STATUS_DIJUAL, 409, 'Produk ini sudah tidak dapat ditawar.');
-            abort_if(! $product->is_negotiable, 409, 'Penjual tidak menerima tawaran.');
 
             $active = Order::query()
                 ->where('conversation_id', $conversation->id)

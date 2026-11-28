@@ -372,10 +372,10 @@ class ConversationService
     }
 
     /**
-     * Aturan tunggal untuk tawaran: hanya pembeli, produk masih dijual dan
-     * menerima tawaran, belum ada transaksi berjalan, serta nominal tidak
-     * melebihi harga produk. `selesai` sengaja tidak dianggap transaksi
-     * berjalan supaya pembeli bisa membeli lagi bila stok masih tersedia.
+     * Aturan tunggal untuk tawaran: hanya pembeli, produk masih dijual, belum
+     * ada transaksi berjalan, serta nominal tidak melebihi harga produk.
+     * `selesai` sengaja tidak dianggap transaksi berjalan supaya pembeli bisa
+     * membeli lagi bila stok masih tersedia.
      */
     private function assertCanOffer(Conversation $conversation, string $userId, int $amount): void
     {
@@ -384,7 +384,6 @@ class ConversationService
         $product = $conversation->product;
         abort_if($product === null, 404, 'Produk tidak ditemukan.');
         abort_if($product->status !== Product::STATUS_DIJUAL, 409, 'Produk ini sudah tidak dapat ditawar.');
-        abort_if(! $product->is_negotiable, 409, 'Penjual tidak menerima tawaran.');
         abort_if($this->hasActiveOrder($conversation), 409, 'Transaksi sudah berjalan, tawaran baru tidak bisa dikirim.');
         abort_if($product->harga !== null && $amount > $product->harga, 422, 'Tawaran tidak boleh melebihi harga produk.');
     }

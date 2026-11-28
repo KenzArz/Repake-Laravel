@@ -30,6 +30,16 @@ test('user can view product detail page', function () {
     $response->assertSee('Laporkan');
 });
 
+test('product marked as non-negotiable still shows the offer form', function () {
+    $this->product->update(['is_negotiable' => false]);
+
+    $this->actingAs(User::factory()->create())
+        ->get($this->product->detailUrl())
+        ->assertOk()
+        ->assertSee('Tawar Harga')
+        ->assertDontSee('Penjual tidak menerima tawaran harga');
+});
+
 test('returns 404 for non-existent product', function () {
     $response = $this->get(route('products.show', 99999));
 
