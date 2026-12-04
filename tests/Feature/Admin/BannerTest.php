@@ -206,5 +206,6 @@ test('non admin cannot reorder banners', function () {
 test('non admin cannot manage banners', function () {
     $this->actingAs(User::factory()->create())
         ->post(route('admin.banners.store'), [])
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });

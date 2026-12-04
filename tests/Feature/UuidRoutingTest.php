@@ -59,18 +59,18 @@ test('the legacy products path redirects permanently to the canonical url', func
 });
 
 test('invalid and numeric identifiers no longer resolve', function () {
-    $this->get('/produk/'.$this->product->slug.'?id=bukan-uuid')->assertNotFound();
-    $this->get('/produk/'.$this->product->slug.'?id='.$this->other->id)->assertNotFound();
-    $this->get('/produk/1')->assertNotFound();
-    $this->get('/products/1')->assertNotFound();
+    $this->get('/produk/'.$this->product->slug.'?id=bukan-uuid')->assertRedirect(route('home'))->assertSessionHas('error');
+    $this->get('/produk/'.$this->product->slug.'?id='.$this->other->id)->assertRedirect(route('home'))->assertSessionHas('error');
+    $this->get('/produk/1')->assertRedirect(route('home'))->assertSessionHas('error');
+    $this->get('/products/1')->assertRedirect(route('home'))->assertSessionHas('error');
 });
 
 test('draft products are hidden from other users but visible to the owner', function () {
     $draft = Product::factory()->draft()->create(['user_id' => $this->seller->id]);
 
-    $this->get($draft->detailUrl())->assertNotFound();
+    $this->get($draft->detailUrl())->assertRedirect(route('home'))->assertSessionHas('error');
 
-    $this->actingAs($this->other)->get($draft->detailUrl())->assertNotFound();
+    $this->actingAs($this->other)->get($draft->detailUrl())->assertRedirect(route('home'))->assertSessionHas('error');
 
     $this->actingAs($this->seller)
         ->get($draft->detailUrl())
@@ -81,15 +81,18 @@ test('draft products are hidden from other users but visible to the owner', func
 test('a non owner cannot edit update or delete another product', function () {
     $this->actingAs($this->other)
         ->get(route('products.edit', $this->product))
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     $this->actingAs($this->other)
         ->put(route('products.update', $this->product), [])
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     $this->actingAs($this->other)
         ->delete(route('products.destroy', $this->product))
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     expect(Product::find($this->product->id))->not->toBeNull();
 });
@@ -160,7 +163,8 @@ test('reports only accept a product uuid', function () {
             'alasan' => 'penipuan',
             'keterangan' => 'Barang ini terindikasi penipuan.',
         ])
-        ->assertNotFound();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });
 
 test('chat can only be started from a product uuid', function () {

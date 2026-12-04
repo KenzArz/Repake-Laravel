@@ -30,7 +30,9 @@ test('guest is redirected when opening the chat list', function () {
 test('a non-participant gets 404 when opening a conversation', function () {
     $this->actingAs(User::factory()->create());
 
-    $this->get(route('chat.show', $this->conversation))->assertNotFound();
+    $this->get(route('chat.show', $this->conversation))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });
 
 test('a participant opens the conversation with its messages', function () {
@@ -130,7 +132,8 @@ test('a seller cannot start a chat on their own product', function () {
     $this->actingAs($this->seller);
 
     $this->post(route('chat.store'), ['product_id' => $this->product->id])
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     // beforeEach sudah membuat 1 percakapan pembeli x penjual; tidak boleh bertambah.
     expect(Conversation::count())->toBe(1);
@@ -227,7 +230,8 @@ test('a non-sender cannot delete a message', function () {
 
     $this->actingAs($this->seller)
         ->delete(route('chat.messages.destroy', $message))
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     expect($message->refresh()->exists)->toBeTrue();
 });

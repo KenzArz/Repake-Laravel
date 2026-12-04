@@ -50,7 +50,8 @@ test('report detail modal contains the full explanation', function () {
 test('non admin cannot open report detail', function () {
     $this->actingAs($this->seller)
         ->get(route('admin.reports.show', $this->report))
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });
 
 test('guest is redirected when opening report detail', function () {
@@ -91,7 +92,9 @@ test('suspending a product hides it from the catalog and resolves the report', f
 
     $this->app['auth']->forgetGuards();
 
-    $this->get($this->product->detailUrl())->assertNotFound();
+    $this->get($this->product->detailUrl())
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });
 
 test('product owner can still see a suspended product', function () {
@@ -136,7 +139,9 @@ test('banning a seller hides all of their products', function () {
         ->assertDontSee('Produk Yang Dilaporkan')
         ->assertDontSee('Produk Lain Penjual');
 
-    $this->get($otherProduct->detailUrl())->assertNotFound();
+    $this->get($otherProduct->detailUrl())
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });
 
 test('unbanning a seller restores their catalog visibility', function () {

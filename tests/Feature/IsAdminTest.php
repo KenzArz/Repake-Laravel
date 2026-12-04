@@ -15,7 +15,7 @@ test('guest accessing admin area is redirected to home', function () {
 test('mahasiswa is forbidden from the admin area', function () {
     $this->actingAs(User::factory()->create(['role' => User::ROLE_MAHASISWA]));
 
-    $this->get(route('admin.dashboard'))->assertForbidden();
+    $this->get(route('admin.dashboard'))->assertRedirect(route('home'))->assertSessionHas('error');
 });
 
 test('role admin can open the admin dashboard', function () {
@@ -44,5 +44,6 @@ test('role mahasiswa cannot open the admin dashboard', function () {
 
     $this->actingAs($student)
         ->get(route('admin.dashboard'))
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });

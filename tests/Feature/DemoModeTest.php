@@ -32,14 +32,18 @@ function fakeDemoFirebaseLookup(array $overrides = []): void
 test('demo login is not found when demo mode is off', function () {
     config(['demo.enabled' => false]);
 
-    $this->post(route('demo.login', ['persona' => 'pembeli']))->assertNotFound();
+    $this->post(route('demo.login', ['persona' => 'pembeli']))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });
 
 test('demo login rejects a persona outside the configured list', function () {
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->post(route('demo.login', ['persona' => 'penyusup']))->assertNotFound();
+    $this->post(route('demo.login', ['persona' => 'penyusup']))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
     $this->assertGuest();
 });
 
@@ -219,18 +223,24 @@ test('demo panel only offers the reset button to the admin persona', function ()
 
 test('demo reset is only reachable by the admin persona in demo mode', function () {
     config(['demo.enabled' => false]);
-    $this->post(route('demo.reset'))->assertNotFound();
+    $this->post(route('demo.reset'))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
     $this->post(route('demo.login', ['persona' => 'pembeli']));
 
-    $this->post(route('demo.reset'))->assertForbidden();
+    $this->post(route('demo.reset'))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     $this->post(route('logout'));
 
-    $this->post(route('demo.reset'))->assertForbidden();
+    $this->post(route('demo.reset'))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });
 
 test('demo reset restores the seeded dataset without rebuilding the schema', function () {

@@ -70,7 +70,8 @@ test('a non-participant cannot review the order', function () {
 
     $this->actingAs($outsider)
         ->post(route('reviews.store', $this->order), ['rating' => 4])
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     expect(Review::count())->toBe(0);
 });
@@ -80,7 +81,8 @@ test('a cancelled order cannot be reviewed', function () {
 
     $this->actingAs($this->buyer)
         ->post(route('reviews.store', $this->order), ['rating' => 4])
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     expect(Review::count())->toBe(0);
 });
@@ -134,7 +136,8 @@ test('only the review author can update their review', function () {
     $outsider = User::factory()->create();
     $this->actingAs($outsider)
         ->patch(route('reviews.update', $review), ['rating' => 5])
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     $this->actingAs($this->buyer)
         ->patch(route('reviews.update', $review), [
@@ -159,7 +162,9 @@ test('only the review author can delete their review', function () {
     ]);
 
     $outsider = User::factory()->create();
-    $this->actingAs($outsider)->delete(route('reviews.destroy', $review))->assertForbidden();
+    $this->actingAs($outsider)->delete(route('reviews.destroy', $review))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
     expect(Review::count())->toBe(1);
 
     $this->actingAs($this->buyer)->delete(route('reviews.destroy', $review))->assertRedirect();
