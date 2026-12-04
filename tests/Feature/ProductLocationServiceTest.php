@@ -57,6 +57,26 @@ test('resolve target reads keywords inside parentheses', function () {
     expect($target['keywords'])->toContain('telukjambe');
 });
 
+test('normalize fills missing location keys', function () {
+    expect($this->location->normalize(['kota' => '  Tanah Abang  ']))->toBe([
+        'kota' => 'Tanah Abang',
+        'lat' => null,
+        'lng' => null,
+    ]);
+});
+
+test('normalize handles non array payloads and numeric coordinates', function () {
+    expect($this->location->normalize(null))->toBe([
+        'kota' => null,
+        'lat' => null,
+        'lng' => null,
+    ])->and($this->location->normalize(['kota' => '', 'lat' => '-6.2', 'lng' => '107.3']))->toBe([
+        'kota' => null,
+        'lat' => -6.2,
+        'lng' => 107.3,
+    ]);
+});
+
 test('matches keywords against city, landmark, and cod area names', function () {
     $product = Product::factory()->create([
         'user_id' => $this->seller->id,
@@ -109,6 +129,29 @@ test('distance is rounded to one decimal place', function () {
         ->and($distance)->toBe(round($distance, 1))
         ->and($distance)->toBeGreaterThan(19.0)
         ->and($distance)->toBeLessThan(21.0);
+});
+
+test('rank nearby honors the radius argument', function () {
+    $near = locationProductAt(Product::factory()->create([
+        'user_id' => $this->seller->id,
+        'judul' => 'Produk Dekat',
+        'kota' => 'Entah',
+    ]), -6.12, 107.3);
+
+    $far = locationProductAt(Product::factory()->create([
+        'user_id' => $this->seller->id,
+        'judul' => 'Produk Jauh',
+        'kota' => 'Jauh',
+    ]), -5.4, 107.3);
+
+    $target = $this->location->resolveTarget('Jauh', -6.3, 107.3);
+    $products = collect([$near, $far]);
+
+    $wide = $this->location->rankNearby($products, $target, 25.0, 2);
+    $narrow = $this->location->rankNearby($products, $target, 10.0, 2);
+
+    expect($wide->pluck('id')->all())->toBe([$near->id, $far->id])
+        ->and($narrow->pluck('id')->all())->toBe([$far->id, $near->id]);
 });
 
 test('paginate slices the collection and keeps the query string', function () {
