@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Http\Resources\Concerns\WithProductCover;
 use App\Models\Order;
+use App\Support\MediaUrl;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -32,12 +33,12 @@ class OrderResource extends JsonResource
             'buyer' => $this->whenLoaded('buyer', fn () => [
                 'id' => $this->buyer->id,
                 'name' => $this->buyer->name,
-                'avatar_url' => $this->buyer->avatar_url,
+                'avatar_url' => MediaUrl::make($this->buyer->avatar_url),
             ]),
             'seller' => $this->whenLoaded('seller', fn () => [
                 'id' => $this->seller->id,
                 'name' => $this->seller->name,
-                'avatar_url' => $this->seller->avatar_url,
+                'avatar_url' => MediaUrl::make($this->seller->avatar_url),
             ]),
             'product' => $this->whenLoaded('product', fn () => $this->product ? [
                 'id' => $this->product->id,

@@ -49,14 +49,18 @@ return Application::configure(basePath: dirname(__DIR__))
             $limit = ini_get('upload_max_filesize') ?: '2M';
             $message = "Ukuran berkas melebihi batas server ({$limit}). Pilih gambar yang lebih kecil.";
 
+            // Kaitkan error ke field unggahan yang benar (images, bukti, avatar,
+            // image, icon_file) agar ditampilkan di dekat input terkait.
+            $field = array_key_first($request->allFiles()) ?: 'file';
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => $message,
-                    'errors' => ['image' => [$message]],
+                    'errors' => [$field => [$message]],
                 ], 413);
             }
 
-            return back()->withInput()->withErrors(['image' => $message]);
+            return back()->withInput()->withErrors([$field => $message])->with('error', $message);
         });
 
         // Error web (403/404/405/419/429) dialihkan ke beranda atau halaman
