@@ -23,9 +23,11 @@
                     {{ $profile['name'] }}
                 </h1>
 
-                <p class="text-xs font-bold text-neutral-800 truncate">
-                    @<span>{{ $profile['username']}}</span>
-                </p>
+                @if (filled($profile['username'] ?? null))
+                    <p class="text-xs font-bold text-neutral-800 truncate">
+                        @<span>{{ $profile['username'] }}</span>
+                    </p>
+                @endif
 
                 @php
                     $bio = trim((string) ($profile['bio'] ?? ''));

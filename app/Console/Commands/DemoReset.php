@@ -63,6 +63,15 @@ class DemoReset extends Command
             return self::FAILURE;
         }
 
+        // Guard yang sama dengan tombol reset di panel demo. Tanpa ini, salah
+        // set DEMO_MODE=true di server produksi bisa menghapus seluruh data
+        // pengguna lewat CLI.
+        if (app()->isProduction()) {
+            $this->components->error('Perintah reset demo tidak boleh dijalankan di produksi.');
+
+            return self::FAILURE;
+        }
+
         if (! $this->option('force') && ! $this->confirm('Seluruh data demo akan dihapus. Lanjutkan?', false)) {
             $this->components->info('Reset dibatalkan.');
 

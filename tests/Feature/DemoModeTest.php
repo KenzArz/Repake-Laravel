@@ -248,11 +248,29 @@ test('demo reset restores the seeded dataset without rebuilding the schema', fun
     $this->post(route('demo.login', ['persona' => 'admin', 'to' => '/admin/dashboard']));
 
     $this->post(route('demo.reset'))
-        ->assertRedirect(route('demo.login', ['persona' => 'admin', 'to' => '/admin/dashboard']));
+        ->assertRedirect(route('admin.dashboard'))
+        ->assertSessionHas('info', 'Data demo berhasil direset ke kondisi awal.');
+
+    // Admin hasil seed memakai UUID baru; sesi harus ikut diperbarui, bukan
+    // menyisakan login ke baris user yang sudah terhapus.
+    $this->assertAuthenticatedAs(
+        User::query()->where('email', config('demo.personas.admin'))->firstOrFail()
+    );
+
+    $this->get(route('admin.dashboard'))->assertOk();
 
     expect(User::count())->toBe(3)
         ->and(Product::count())->toBe(14)
         ->and(Conversation::count())->toBe(3);
+});
+
+test('demo reset command refuses to run in production', function () {
+    config(['demo.enabled' => true]);
+    $this->app->detectEnvironment(fn () => 'production');
+
+    $this->artisan('demo:reset', ['--force' => true])
+        ->expectsOutputToContain('produksi')
+        ->assertFailed();
 });
 
 test('demo reset command refuses to run outside demo mode', function () {

@@ -106,7 +106,7 @@ class ProfileController extends Controller
     public function edit(): View
     {
         return view('profile.edit', [
-            'profile' => $this->profileData(Auth::user()),
+            'profile' => $this->ownerProfileData(Auth::user()),
         ]);
     }
 
@@ -272,7 +272,8 @@ class ProfileController extends Controller
         $allReviews = $this->reviewsFor($user);
 
         // Statistik profile dihitung dari seluruh ulasan nyata, bukan hasil filter.
-        $profile = $this->profileData($user);
+        // Profil publik tidak boleh membawa email, telepon, atau handle turunan email.
+        $profile = $isOwner ? $this->ownerProfileData($user) : $this->publicProfileData($user);
         $profile['rating'] = round((float) ($allReviews->avg(fn(array $review): int => $review['rating']) ?? 0), 1);
         $profile['reviews_count'] = $allReviews->count();
         $profile['sold_count'] = $this->soldCount($user);
@@ -467,17 +468,36 @@ class ProfileController extends Controller
     }
 
     /**
-     * Data profil dari user yang diberikan (bukan hanya user yang login).
+     * Data profil untuk pemilik akun. Hanya dipakai halaman profil sendiri
+     * dan formulir edit, jadi email serta nomor telepon boleh ikut.
      *
      * @return array<string, mixed>
      */
-    private function profileData(User $user): array
+    private function ownerProfileData(User $user): array
     {
         return [
             'name' => $user->name,
             'username' => $user->username ?: str($user->email)->before('@')->replace('.', '_')->toString(),
             'email' => $user->email,
             'phone' => $user->phone,
+            'kota' => $user->kota,
+            'bio' => $user->bio,
+            'avatar' => $user->avatar,
+            'avatar_url' => $user->avatar_url,
+        ];
+    }
+
+    /**
+     * Data profil untuk pengunjung lain. Email, nomor telepon, dan handle
+     * turunan email sengaja tidak disertakan karena halaman ini publik.
+     *
+     * @return array<string, mixed>
+     */
+    private function publicProfileData(User $user): array
+    {
+        return [
+            'name' => $user->name,
+            'username' => $user->username,
             'kota' => $user->kota,
             'bio' => $user->bio,
             'avatar' => $user->avatar,

@@ -175,3 +175,19 @@ test('chat cannot be started for suspended products or banned sellers', function
         ->post(route('chat.store'), ['product_id' => $product->id])
         ->assertNotFound();
 });
+
+test('public seller profile hides the email-derived handle and contact data', function () {
+    $seller = User::factory()->create([
+        'name' => 'Penjual Tanpa Username',
+        'username' => null,
+        'email' => 'rahasia.penjual@student.unsika.ac.id',
+        'phone' => '081299998888',
+    ]);
+
+    $this->get(route('sellers.show', ['seller' => $seller->id]))
+        ->assertOk()
+        ->assertSee('Penjual Tanpa Username')
+        ->assertDontSee('rahasia_penjual', false)
+        ->assertDontSee('rahasia.penjual', false)
+        ->assertDontSee('081299998888');
+});
