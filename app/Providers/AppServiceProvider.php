@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         // Preset lokasi navbar diambil dari tabel cod_areas agar tidak ada
         // daftar kota hardcode yang bisa menyimpang dari data COD.
         View::composer('components.navbar-user', function ($view): void {
-            $presets = Cache::remember('cod_area_location_presets', 3600, function (): array {
+            $presets = Cache::remember(CodArea::LOCATION_PRESETS_CACHE_KEY, 3600, function (): array {
                 return CodArea::query()
                     ->orderBy('city')
                     ->orderBy('name')

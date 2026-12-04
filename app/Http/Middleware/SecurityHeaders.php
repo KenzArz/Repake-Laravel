@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * CSP sengaja tidak dipasang di sini karena aplikasi memakai banyak skrip
  * inline (Alpine.js) dan aset CDN; CSP perlu kebijakan nonce tersendiri.
+ * HSTS hanya dikirim lewat HTTPS di produksi agar browser tidak mengunci
+ * domain lokal ke HTTPS.
  */
 class SecurityHeaders
 {
@@ -22,6 +24,10 @@ class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+
+        if ($request->isSecure() && app()->isProduction()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
 
         return $response;
     }
