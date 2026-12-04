@@ -1,0 +1,136 @@
+{
+  "source": "https://repake.dpdns.org",
+  "captured_at": "2026-12-04",
+  "note": "Aset contoh dari instance produksi RePake. Dipakai oleh ProductionSampleSeeder. File kategori, banner, dan logo tidak disalin karena identik dengan aset yang sudah ada di repo.",
+  "products": [
+    {
+      "file": "products/arduino-uno-1.webp",
+      "source_url": "https://repake.dpdns.org/storage/products/sHSIN1nhhtGRxDr1aDEMVCWL8fzeKcHoF529EjOr.webp",
+      "judul": "Arduino Uno",
+      "seller": "2410631170005",
+      "role": "cover",
+      "width": 1254,
+      "height": 836,
+      "sha256": "dc6ec06f7703cfadcd59a03961dad1aaedac25dfcac62a1890e8fefcf9189b94"
+    },
+    {
+      "file": "products/arduino-uno-2.webp",
+      "source_url": "https://repake.dpdns.org/storage/products/z3AhT1rl3WbluIiHdgQPACgRLmHxvZjmS3mgCZM2.webp",
+      "judul": "Arduino Uno",
+      "seller": "2410631170005",
+      "role": "gallery",
+      "width": 308,
+      "height": 164,
+      "sha256": "75b03bcd94b2b0bdaef25be92ae5b3ff6116bba8be48317d32c07fe6b6c04ace"
+    },
+    {
+      "file": "products/botol-stanley-1.webp",
+      "source_url": "https://repake.dpdns.org/storage/products/f1OV63wXH4qVs5eBW9CqEzV4vP1OGV7pceQQA0kT.webp",
+      "judul": "Botol Stanley",
+      "seller": "2410631170005",
+      "role": "cover",
+      "width": 468,
+      "height": 427,
+      "sha256": "0d74b74eaa9091ccd82d6f8de6e5b00b0bf3ce5a13463448285d3ce93d281bc8"
+    },
+    {
+      "file": "products/buku-novel-seporsi-mie-ayam-1.webp",
+      "source_url": "https://repake.dpdns.org/storage/products/a37vJNjEd1EFpUXuiwxD0mlK2xyNFI5f61BG5HEL.webp",
+      "judul": "Buku Novel \"Seporsi Mie Ayam Sebelum Mati\"",
+      "seller": "2410631170005",
+      "role": "cover",
+      "width": 201,
+      "height": 251,
+      "sha256": "341508a1b0ae88fb9181972c9cebb3c62744a0f6bdc2fb79b1435353de04c2d2"
+    },
+    {
+      "file": "products/buku-random-1.webp",
+      "source_url": "https://repake.dpdns.org/storage/products/L5sUjOnSoYb5IKpyaLUp9wI6bkFJvOi6sIKwB0d3.webp",
+      "judul": "Buku Random",
+      "seller": "2410631170005",
+      "role": "cover",
+      "width": 1600,
+      "height": 1200,
+      "sha256": "4ccfaa026ff58429306644774eb8746333c346dd0cfa74fb2c93026a51ecc2b6"
+    },
+    {
+      "file": "products/dyson-hair-dryer-1.webp",
+      "source_url": "https://repake.dpdns.org/storage/products/u44b5XQKvmHG8t9uFFjE4EzbuFCGJURinPMHZ3KN.webp",
+      "judul": "Dyson Hair Dryer",
+      "seller": "2410631170005",
+      "role": "cover",
+      "width": 638,
+      "height": 480,
+      "sha256": "0a34b2cd72c758bd884de6589e007f936b66ce15401a8fd4772a470952c03bce"
+    },
+    {
+      "file": "products/gantungan-kunci-study-club-1.webp",
+      "source_url": "https://repake.dpdns.org/storage/products/lQoeYWhF3YWQ2lctqnv8Lr9ynHMyYtwq7VuDkCTT.webp",
+      "judul": "gantungan kunci study club limited edition",
+      "seller": "2410631170091",
+      "role": "cover",
+      "width": 614,
+      "height": 614,
+      "sha256": "80a7842d33bfd918e4a377ad959d24612186d70a4ee84cd7271c2d612fbffe0f"
+    },
+    {
+      "file": "products/gantungan-kunci-study-club-2.webp",
+      "source_url": "https://repake.dpdns.org/storage/products/imOOrcv1m84g6bBwQAHeuyekstUkhlWCuuxOKORv.webp",
+      "judul": "gantungan kunci study club limited edition",
+      "seller": "2410631170091",
+      "role": "gallery",
+      "width": 1017,
+      "height": 1017,
+      "sha256": "868f946248363af735ac9bca35804c4ea9e4a6df430909b1882507918ea09bcd"
+    },
+    {
+      "file": "products/laptop-gaming-rog-1.webp",
+      "source_url": "https://repake.dpdns.org/storage/products/Y6XQ4P5xRGksuqrfwaUFrvrXHZE1b9p4Oy7YyGUE.webp",
+      "judul": "laptop gaming rog ram 64gb",
+      "seller": "2410631170091",
+      "role": "cover",
+      "width": 1334,
+      "height": 889,
+      "sha256": "3b3dbdef9ae20d5f8d6a1ddb770fde8fed908be8cd910aa8fbcf147cc5f51e34"
+    },
+    {
+      "file": "products/sandal-crocs-1.webp",
+      "source_url": "https://repake.dpdns.org/storage/products/BCjK78eb5nU3ZC8GBf7qo7DXPc8CRkWTFjVOhbep.webp",
+      "judul": "Sandal Crocs Ber-Merk",
+      "seller": "2410631170005",
+      "role": "cover",
+      "width": 447,
+      "height": 447,
+      "sha256": "b2fd69ef9e485bdda7ece294b2d9ffe06052822ea8eb6f9859149d7c99824e4b"
+    }
+  ],
+  "avatars": [
+    {
+      "file": "avatars/seller-5a-ale.webp",
+      "source_url": "https://repake.dpdns.org/storage/avatars/362f1ff9-a73e-4436-b0c6-d85f972f6433.webp",
+      "username": "2410631170005",
+      "name": "5A ALE AWALUDIN WALID",
+      "width": 1079,
+      "height": 1027,
+      "sha256": "eb687eed79855209bb420eb39cc6373519c1a84ce267a52ea8830b15e5305636"
+    },
+    {
+      "file": "avatars/seller-muhammad-rafisyah.webp",
+      "source_url": "https://repake.dpdns.org/storage/avatars/b477e641-fce2-4b7b-875b-79c8d805ee0f.webp",
+      "username": "2410631170091",
+      "name": "Muhammad Rafisyah Rizkiyawan",
+      "width": 2048,
+      "height": 2048,
+      "sha256": "5a30c6a8a2c6dc47d82652ced7bfb6ee9ee25afe886b665c1c6fc1fcca96149e"
+    },
+    {
+      "file": "avatars/admin-repake.webp",
+      "source_url": "https://repake.dpdns.org/storage/avatars/87585f3b-b6a4-40a3-836b-0ee048d19578.webp",
+      "username": "admin.repake",
+      "name": "Admin RePake",
+      "width": 580,
+      "height": 580,
+      "sha256": "fc001b65a1e924eb0d95f677d9ff06b730d2007a6487e5c60fa293550bd4b3fd"
+    }
+  ]
+}

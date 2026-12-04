@@ -593,7 +593,14 @@ php artisan db:seed
 
 # Run specific seeder
 php artisan db:seed --class=CategorySeeder
+
+# Contoh data dari instance produksi: 2 penjual + 8 produk + foto asli
+php artisan db:seed --class=ProductionSampleSeeder
 ```
+
+`ProductionSampleSeeder` bersifat opt-in (tidak dipanggil `DatabaseSeeder`)
+dan memakai aset di `public/images/production/`. Manifest sumber, dimensi,
+dan hash setiap file ada di `public/images/production/manifest.json`.
 
 ### Artisan Commands
 
