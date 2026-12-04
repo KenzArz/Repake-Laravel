@@ -4,9 +4,18 @@
     $needLogin = $isGuest ? 'data-open-login' : '';
     $userAvatar = session('user_profile.avatar') ?? auth()->user()?->avatar ?? null;
 
-    $activeKota = request('kota')
-        ?? session('user_location.kota')
-        ?? 'Semua Lokasi';
+    $queryKota = request('kota');
+    $queryKota = is_string($queryKota) ? trim($queryKota) : '';
+
+    $sessionKota = session('user_location.kota');
+    $sessionKota = is_string($sessionKota) ? trim($sessionKota) : '';
+
+    // Label hanya menampilkan filter lokasi yang aktif. Kota profil sengaja
+    // tidak ditampilkan karena beranda memakainya sebagai acuan personalisasi,
+    // bukan sebagai filter katalog.
+    $activeKota = $queryKota !== ''
+        ? $queryKota
+        : ($sessionKota !== '' ? $sessionKota : 'Pilih Lokasimu');
 
     $ordersLastSeen = session('orders_last_seen_at');
 
@@ -54,7 +63,7 @@
                         <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                         <circle cx="12" cy="10" r="3" />
                     </svg>
-                    <span id="current-location-label" class="truncate">{{ $activeKota ?: 'Pilih Lokasimu' }}</span>
+                    <span id="current-location-label" class="truncate">{{ $activeKota }}</span>
                 </span>
                 <svg viewBox="0 0 24 24" class="size-3.5 shrink-0 text-neutral-500 stroke-current stroke-2 fill-none"
                     aria-hidden="true">

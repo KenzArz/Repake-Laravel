@@ -30,6 +30,24 @@ class ProductLocationService
     ];
 
     /**
+     * Pastikan data lokasi lama/parsial selalu punya kunci lengkap.
+     *
+     * @return array{kota: ?string, lat: ?float, lng: ?float}
+     */
+    public function normalize(mixed $location): array
+    {
+        $location = is_array($location) ? $location : [];
+
+        $kota = isset($location['kota']) ? trim((string) $location['kota']) : '';
+
+        return [
+            'kota' => $kota === '' ? null : $kota,
+            'lat' => isset($location['lat']) && is_numeric($location['lat']) ? (float) $location['lat'] : null,
+            'lng' => isset($location['lng']) && is_numeric($location['lng']) ? (float) $location['lng'] : null,
+        ];
+    }
+
+    /**
      * @param  string|null  $kota  Label kota mentah (mis. "Telukjambe, Kab. Karawang").
      * @return array{lat: ?float, lng: ?float, keywords: array<int, string>}
      */
@@ -129,11 +147,11 @@ class ProductLocationService
      */
     public function rankNearby(Collection $products, array $target, float $radiusKm = 15.0, int $limit = 4): Collection
     {
-        $ranked = $products->map(function (Product $product) use ($target): array {
+        $ranked = $products->map(function (Product $product) use ($target, $radiusKm): array {
             $distanceKm = $this->distanceKm($product, $target['lat'], $target['lng']);
             $isKeywordMatch = $this->matchesKeywords($product, $target['keywords']);
 
-            $isNearby = $isKeywordMatch || ($distanceKm !== null && $distanceKm <= 15.0);
+            $isNearby = $isKeywordMatch || ($distanceKm !== null && $distanceKm <= $radiusKm);
             $tier = $isNearby ? 0 : 1;
             $sortDistance = $distanceKm ?? ($isKeywordMatch ? 5.0 : 9999.0);
 

@@ -9,6 +9,10 @@ export default (initialData) => ({
     minPrice: initialData.minPrice || "",
     maxPrice: initialData.maxPrice || "",
     kota: initialData.kota || "",
+    // Hanya kirim penanda reset saat pengguna benar-benar menghapus lokasi.
+    // Tanpa ini, setiap perubahan filter akan mengirim ?kota= kosong dan
+    // mematikan personalisasi beranda tanpa pengguna memintanya.
+    locationCleared: false,
     selectedSort: initialData.sort || initialData.defaultSort,
 
     init() {
@@ -51,6 +55,7 @@ export default (initialData) => ({
 
     clearNavbarLocation() {
         this.kota = "";
+        this.locationCleared = true;
         try {
             localStorage.removeItem("repake_location_data");
         } catch {
@@ -152,8 +157,8 @@ export default (initialData) => ({
             p.set("kota", this.kota);
             if (cur.get("lat")) p.set("lat", cur.get("lat"));
             if (cur.get("lng")) p.set("lng", cur.get("lng"));
-        } else {
-            // Kirim kota kosong agar session('user_location') ikut terhapus di backend
+        } else if (this.locationCleared) {
+            // Kirim kota kosong agar session('user_location') dihapus di backend.
             p.set("kota", "");
         }
 
