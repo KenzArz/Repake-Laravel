@@ -103,8 +103,10 @@
                         <p class="mt-2 text-xs font-semibold text-red-600">{{ $message }}</p>
                     @enderror
 
+                    <p data-avatar-crop-error class="mt-2 hidden text-xs font-semibold text-red-600" role="alert"></p>
+
                     <p class="mt-4 text-[11px] leading-relaxed text-neutral-500 text-left rounded-2xl bg-neutral-50 border border-neutral-200/80 p-3.5">
-                        💡 <strong>Tips:</strong> Disarankan foto beresolusi persegi rasio 1:1 (format JPG, PNG, atau WEBP) maksimal 2 MB agar terlihat tajam di katalog barang.
+                        💡 <strong>Tips:</strong> Klik <strong>Pilih Foto Baru</strong>, lalu geser dan atur sendiri area foto yang ingin dipakai. Format JPG, PNG, atau WEBP, file sumber maksimal 10 MB — hasil crop otomatis dikompres.
                     </p>
 
                     {{-- Info Status Akun --}}
@@ -303,58 +305,53 @@
         @csrf
     </form>
 
+    {{-- Dialog crop avatar: area persegi 1:1, bisa digeser dan di-zoom. --}}
+    <dialog id="avatar-cropper" data-avatar-cropper
+        data-default-avatar="{{ asset('images/default-avatar.png') }}"
+        class="m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-2xl bg-transparent p-0 backdrop:bg-neutral-900/70"
+        aria-labelledby="avatar-cropper-title">
+        <div class="overflow-hidden rounded-2xl bg-white shadow-xl">
+            <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3">
+                <h2 id="avatar-cropper-title" class="text-sm font-bold text-neutral-900">Atur Foto Profil</h2>
+                <span class="rounded-full bg-lime-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-lime-800">1:1</span>
+            </div>
+
+            <div class="p-4 sm:p-5">
+                <div data-crop-stage tabindex="0" role="application"
+                    aria-label="Area crop foto. Geser untuk mengatur posisi, tombol plus dan minus untuk zoom."
+                    class="relative mx-auto aspect-square w-full max-w-sm touch-none select-none overflow-hidden rounded-xl bg-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-lime-400">
+                    <canvas data-crop-canvas class="absolute left-0 top-0 origin-top-left"></canvas>
+
+                    <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+                        <div class="absolute inset-y-0 left-1/3 w-px bg-white/25"></div>
+                        <div class="absolute inset-y-0 left-2/3 w-px bg-white/25"></div>
+                        <div class="absolute inset-x-0 top-1/3 h-px bg-white/25"></div>
+                        <div class="absolute inset-x-0 top-2/3 h-px bg-white/25"></div>
+                        <div class="absolute inset-[6%] rounded-full border border-white/70"></div>
+                    </div>
+                </div>
+
+                <p class="mt-3 text-center text-[11px] leading-relaxed text-neutral-500">
+                    Geser foto untuk mengatur posisi. Gunakan slider atau cubit layar untuk zoom.
+                </p>
+
+                <div class="mt-3 flex items-center gap-3">
+                    <span class="shrink-0 text-xs font-bold text-neutral-700">Zoom</span>
+                    <input data-crop-zoom type="range" min="1" max="4" step="0.01" value="1"
+                        class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-neutral-200 accent-lime-500"
+                        aria-label="Perbesar atau perkecil foto">
+                    <span data-crop-zoom-label class="w-11 shrink-0 text-right text-xs font-semibold tabular-nums text-neutral-600">100%</span>
+                </div>
+
+                <p data-crop-error class="mt-3 hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600" role="alert"></p>
+            </div>
+
+            <div class="flex justify-end gap-2 border-t border-neutral-200 px-4 py-3">
+                <x-button type="button" variant="secondary" data-crop-cancel>Batal</x-button>
+                <x-button type="button" data-crop-confirm>Gunakan Foto</x-button>
+            </div>
+        </div>
+    </dialog>
+
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const avatarInput = document.getElementById('avatar-input');
-    const avatarPreview = document.getElementById('avatar-preview');
-    const avatarInitial = document.getElementById('avatar-initial');
-    const removeInput = document.getElementById('remove-avatar-input');
-    const btnRemove = document.getElementById('btn-remove-avatar');
-
-    // Live preview saat memilih gambar
-    if (avatarInput) {
-        avatarInput.addEventListener('change', function(e) {
-            const file = e.target.files && e.target.files[0];
-            if (file) {
-                // Validasi ukuran frontend (2MB)
-                if (file.size > 2 * 1024 * 1024) {
-                    alert('Ukuran foto melebihi 2 MB. Silakan pilih foto yang lebih kecil.');
-                    avatarInput.value = '';
-                    return;
-                }
-
-                const reader = new FileReader();
-                reader.onload = function(evt) {
-                    if (avatarPreview) {
-                        avatarPreview.src = evt.target.result;
-                    }
-                    if (removeInput) {
-                        removeInput.value = '0';
-                    }
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-    }
-
-    // Tombol Hapus Foto -> Kembalikan ke Siluet Default
-    if (btnRemove) {
-        btnRemove.addEventListener('click', function () {
-            if (avatarPreview) {
-                avatarPreview.src = "{{ asset('images/default-avatar.png') }}";
-            }
-            if (avatarInput) {
-                avatarInput.value = '';
-            }
-            if (removeInput) {
-                removeInput.value = '1';
-            }
-        });
-    }
-});
-</script>
-@endpush
