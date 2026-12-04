@@ -106,7 +106,7 @@
                     <p data-avatar-crop-error class="mt-2 hidden text-xs font-semibold text-red-600" role="alert"></p>
 
                     <p class="mt-4 text-[11px] leading-relaxed text-neutral-500 text-left rounded-2xl bg-neutral-50 border border-neutral-200/80 p-3.5">
-                        💡 <strong>Tips:</strong> Klik <strong>Pilih Foto Baru</strong>, lalu geser dan atur sendiri area foto yang ingin dipakai. Format JPG, PNG, atau WEBP, file sumber maksimal 10 MB — hasil crop otomatis dikompres.
+                        💡 <strong>Tips:</strong> Klik <strong>Pilih Foto Baru</strong>, lalu geser kotak area foto dan atur zoom. Format JPG, PNG, atau WEBP, file sumber maksimal 10 MB — hasil crop otomatis dikompres.
                     </p>
 
                     {{-- Info Status Akun --}}
@@ -305,10 +305,10 @@
         @csrf
     </form>
 
-    {{-- Dialog crop avatar: area persegi 1:1, bisa digeser dan di-zoom. --}}
+    {{-- Dialog crop avatar: seluruh foto tampil, kotak 1:1 bisa digeser. --}}
     <dialog id="avatar-cropper" data-avatar-cropper
         data-default-avatar="{{ asset('images/default-avatar.png') }}"
-        class="m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-2xl bg-transparent p-0 backdrop:bg-neutral-900/70"
+        class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-2xl bg-transparent p-0 backdrop:bg-neutral-900/70"
         aria-labelledby="avatar-cropper-title">
         <div class="overflow-hidden rounded-2xl bg-white shadow-xl">
             <div class="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3">
@@ -317,22 +317,23 @@
             </div>
 
             <div class="p-4 sm:p-5">
-                <div data-crop-stage tabindex="0" role="application"
-                    aria-label="Area crop foto. Geser untuk mengatur posisi, tombol plus dan minus untuk zoom."
-                    class="relative mx-auto aspect-square w-full max-w-sm touch-none select-none overflow-hidden rounded-xl bg-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-lime-400">
-                    <canvas data-crop-canvas class="absolute left-0 top-0 origin-top-left"></canvas>
+                <div data-crop-viewport class="mx-auto w-full">
+                    <div data-crop-stage tabindex="0" role="application"
+                        aria-label="Pratinjau foto. Geser kotak terang untuk memilih area. Tombol plus dan minus untuk zoom."
+                        class="relative mx-auto cursor-grab touch-none select-none overflow-hidden rounded-xl bg-neutral-900 outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-lime-400">
+                        <canvas data-crop-canvas class="absolute left-0 top-0 origin-top-left"></canvas>
 
-                    <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-                        <div class="absolute inset-y-0 left-1/3 w-px bg-white/25"></div>
-                        <div class="absolute inset-y-0 left-2/3 w-px bg-white/25"></div>
-                        <div class="absolute inset-x-0 top-1/3 h-px bg-white/25"></div>
-                        <div class="absolute inset-x-0 top-2/3 h-px bg-white/25"></div>
-                        <div class="absolute inset-[6%] rounded-full border border-white/70"></div>
+                        <div data-crop-frame class="pointer-events-none absolute" aria-hidden="true">
+                            <div class="absolute inset-y-0 left-1/3 w-px bg-white/30"></div>
+                            <div class="absolute inset-y-0 left-2/3 w-px bg-white/30"></div>
+                            <div class="absolute inset-x-0 top-1/3 h-px bg-white/30"></div>
+                            <div class="absolute inset-x-0 top-2/3 h-px bg-white/30"></div>
+                        </div>
                     </div>
                 </div>
 
                 <p class="mt-3 text-center text-[11px] leading-relaxed text-neutral-500">
-                    Geser foto untuk mengatur posisi. Gunakan slider atau cubit layar untuk zoom.
+                    Seluruh foto ditampilkan. Geser kotak terang untuk memilih area, lalu atur zoom bila perlu.
                 </p>
 
                 <div class="mt-3 flex items-center gap-3">

@@ -59,6 +59,8 @@ test('profile edit page includes the avatar cropper dialog', function () {
     $response->assertSee('data-avatar-cropper', false);
     $response->assertSee('Gunakan Foto');
     $response->assertSee('data-crop-stage', false);
+    $response->assertSee('data-crop-frame', false);
+    $response->assertSee('Seluruh foto ditampilkan');
 });
 
 test('user can update profile information', function () {

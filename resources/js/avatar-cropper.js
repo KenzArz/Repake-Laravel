@@ -4,10 +4,11 @@
  * Alur:
  * - File dipilih dari input `#avatar-input`.
  * - Gambar didecode ke kanvas pratinjau (maks 2048 px) agar hemat memori.
- * - Pengguna menggeser/meng-zoom kanvas di dalam area persegi.
- * - Saat dikonfirmasi, area yang terlihat dirender ke kanvas output
- *   (maks 1024 px, tanpa upscale) lalu dipasang kembali ke input file
- *   melalui DataTransfer agar ikut terkirim saat form disubmit.
+ * - Seluruh foto ditampilkan (contain). Kotak crop persegi bisa digeser
+ *   di atas foto, dan bagian di luar kotak diredupkan.
+ * - Zoom memperbesar foto di bawah kotak tanpa mengubah ukuran kotak.
+ * - Saat dikonfirmasi, area kotak dirender ke kanvas output (maks 1024 px,
+ *   tanpa upscale) lalu dipasang kembali ke input file melalui DataTransfer.
  */
 
 const MAX_SOURCE_BYTES = 10 * 1024 * 1024;
@@ -15,6 +16,7 @@ const MAX_PREVIEW_SIDE = 2048;
 const MAX_OUTPUT_SIDE = 1024;
 const MIN_CROP_SOURCE_SIDE = 160;
 const MAX_ZOOM = 4;
+const SCRIM_COLOR = "rgba(17, 24, 39, 0.45)";
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const ACCEPTED_EXTENSION = /\.(jpe?g|png|webp)$/i;
 
@@ -100,8 +102,10 @@ export function initAvatarCropper() {
     const preview = document.getElementById("avatar-preview");
     const removeInput = document.getElementById("remove-avatar-input");
     const removeButton = document.getElementById("btn-remove-avatar");
+    const viewport = dialog.querySelector("[data-crop-viewport]");
     const stage = dialog.querySelector("[data-crop-stage]");
     const canvas = dialog.querySelector("[data-crop-canvas]");
+    const frame = dialog.querySelector("[data-crop-frame]");
     const zoomInput = dialog.querySelector("[data-crop-zoom]");
     const zoomLabel = dialog.querySelector("[data-crop-zoom-label]");
     const confirmButton = dialog.querySelector("[data-crop-confirm]");
@@ -110,7 +114,19 @@ export function initAvatarCropper() {
     const cardError = document.querySelector("[data-avatar-crop-error]");
     const defaultAvatar = dialog.dataset.defaultAvatar || preview?.src || "";
 
-    if (!input || !preview || !stage || !canvas) return;
+    if (
+        !input ||
+        !preview ||
+        !viewport ||
+        !stage ||
+        !canvas ||
+        !frame ||
+        !zoomInput ||
+        !zoomLabel ||
+        !confirmButton
+    ) {
+        return;
+    }
 
     const context = canvas.getContext("2d");
     if (!context) return;
@@ -124,13 +140,19 @@ export function initAvatarCropper() {
     let maxZoom = 1;
     let offsetX = 0;
     let offsetY = 0;
+    let frameSize = 0;
+    let frameLeft = 0;
+    let frameTop = 0;
     let committedFile = null;
     let previewUrl = null;
     let busy = false;
+    let loadToken = 0;
 
     const pointers = new Map();
-    let dragPoint = null;
+    let frameDrag = null;
     let pinchState = null;
+
+    frame.style.boxShadow = `inset 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 0 9999px ${SCRIM_COLOR}`;
 
     /* ------------------------------------------------------------ helpers */
 
@@ -171,10 +193,45 @@ export function initAvatarCropper() {
         });
     }
 
-    function recalculate() {
-        stageWidth = Math.max(1, stage.clientWidth);
-        stageHeight = Math.max(1, stage.clientHeight);
-        baseScale = Math.max(stageWidth / sourceWidth, stageHeight / sourceHeight);
+    /**
+     * Panggung mengikuti rasio foto supaya seluruh gambar tampil. Tinggi
+     * dibatasi agar dialog tetap muat di layar; kotak crop adalah persegi
+     * sebesar sisi terpendek panggung.
+     */
+    function measureStage() {
+        if (!sourceWidth || !sourceHeight) return;
+
+        const aspect = sourceWidth / sourceHeight;
+        const availableWidth = Math.max(
+            160,
+            viewport.clientWidth || stage.clientWidth || 320,
+        );
+        const maxHeight = clamp(
+            Math.round(window.innerHeight * 0.5),
+            180,
+            420,
+        );
+
+        let width = availableWidth;
+        let height = width / aspect;
+
+        if (height > maxHeight) {
+            height = maxHeight;
+            width = height * aspect;
+        }
+
+        stageWidth = Math.max(1, Math.round(width));
+        stageHeight = Math.max(1, Math.round(height));
+        stage.style.width = `${stageWidth}px`;
+        stage.style.height = `${stageHeight}px`;
+
+        // `max` (bukan `min`) mencegah celah 1 px akibat pembulatan.
+        baseScale = Math.max(
+            stageWidth / sourceWidth,
+            stageHeight / sourceHeight,
+        );
+        frameSize = Math.max(1, Math.round(Math.min(stageWidth, stageHeight)));
+
         maxZoom = Math.max(
             1,
             Math.min(
@@ -188,7 +245,14 @@ export function initAvatarCropper() {
         zoomInput.disabled = maxZoom <= 1.001;
     }
 
-    function clampOffsets() {
+    function layoutFrame() {
+        frame.style.width = `${frameSize}px`;
+        frame.style.height = `${frameSize}px`;
+        frame.style.left = `${frameLeft}px`;
+        frame.style.top = `${frameTop}px`;
+    }
+
+    function clampImage() {
         const scale = baseScale * zoom;
         offsetX = clamp(offsetX, stageWidth - sourceWidth * scale, 0);
         offsetY = clamp(offsetY, stageHeight - sourceHeight * scale, 0);
@@ -201,43 +265,80 @@ export function initAvatarCropper() {
         canvas.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
         zoomInput.value = String(zoom);
         zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+        layoutFrame();
     }
 
-    function resetView() {
-        recalculate();
-        zoom = 1;
+    function centerImage() {
         const scale = baseScale * zoom;
         offsetX = (stageWidth - sourceWidth * scale) / 2;
         offsetY = (stageHeight - sourceHeight * scale) / 2;
-        clampOffsets();
+        clampImage();
+    }
+
+    function resetView() {
+        zoom = 1;
+        frameLeft = Math.round((stageWidth - frameSize) / 2);
+        frameTop = Math.round((stageHeight - frameSize) / 2);
+        centerImage();
         render();
     }
 
-    function recenter() {
+    /**
+     * Zoom berpusat di tengah kotak crop supaya bagian yang sedang dipilih
+     * tidak bergeser saat slider digerakkan.
+     */
+    function zoomAt(nextZoom) {
+        const centerX = frameLeft + frameSize / 2;
+        const centerY = frameTop + frameSize / 2;
         const previousScale = baseScale * zoom;
-        const centerX = (stageWidth / 2 - offsetX) / previousScale;
-        const centerY = (stageHeight / 2 - offsetY) / previousScale;
-
-        recalculate();
-
-        const scale = baseScale * zoom;
-        offsetX = stageWidth / 2 - centerX * scale;
-        offsetY = stageHeight / 2 - centerY * scale;
-        clampOffsets();
-        render();
-    }
-
-    function zoomAt(nextZoom, focalX, focalY) {
-        const previousScale = baseScale * zoom;
-        const sourceX = (focalX - offsetX) / previousScale;
-        const sourceY = (focalY - offsetY) / previousScale;
+        const sourceX = (centerX - offsetX) / previousScale;
+        const sourceY = (centerY - offsetY) / previousScale;
 
         zoom = clamp(nextZoom, 1, maxZoom);
 
         const scale = baseScale * zoom;
-        offsetX = focalX - sourceX * scale;
-        offsetY = focalY - sourceY * scale;
-        clampOffsets();
+        offsetX = centerX - sourceX * scale;
+        offsetY = centerY - sourceY * scale;
+        clampImage();
+        render();
+    }
+
+    function moveFrame(nextLeft, nextTop) {
+        frameLeft = clamp(nextLeft, 0, stageWidth - frameSize);
+        frameTop = clamp(nextTop, 0, stageHeight - frameSize);
+        layoutFrame();
+    }
+
+    function recenter() {
+        if (!sourceWidth || !sourceHeight) return;
+
+        const scaleBefore = baseScale * zoom;
+        const centerXBefore = frameLeft + frameSize / 2;
+        const centerYBefore = frameTop + frameSize / 2;
+        const sourceX = (centerXBefore - offsetX) / scaleBefore;
+        const sourceY = (centerYBefore - offsetY) / scaleBefore;
+        const relativeX = centerXBefore / Math.max(1, stageWidth);
+        const relativeY = centerYBefore / Math.max(1, stageHeight);
+
+        measureStage();
+
+        const centerX = relativeX * stageWidth;
+        const centerY = relativeY * stageHeight;
+        frameLeft = clamp(
+            Math.round(centerX - frameSize / 2),
+            0,
+            stageWidth - frameSize,
+        );
+        frameTop = clamp(
+            Math.round(centerY - frameSize / 2),
+            0,
+            stageHeight - frameSize,
+        );
+
+        const scale = baseScale * zoom;
+        offsetX = centerX - sourceX * scale;
+        offsetY = centerY - sourceY * scale;
+        clampImage();
         render();
     }
 
@@ -248,7 +349,7 @@ export function initAvatarCropper() {
         canvas.height = 0;
         canvas.style.transform = "";
         pointers.clear();
-        dragPoint = null;
+        frameDrag = null;
         pinchState = null;
     }
 
@@ -262,6 +363,7 @@ export function initAvatarCropper() {
         }
 
         requestAnimationFrame(() => {
+            measureStage();
             resetView();
             stage.focus({ preventScroll: true });
         });
@@ -281,9 +383,7 @@ export function initAvatarCropper() {
 
     /* -------------------------------------------------------------- crop */
 
-    async function loadFile(file) {
-        const decoded = await decodeToCanvas(file);
-
+    function applySource(decoded) {
         canvas.width = decoded.width;
         canvas.height = decoded.height;
         context.imageSmoothingQuality = "high";
@@ -295,10 +395,18 @@ export function initAvatarCropper() {
 
     async function renderCrop() {
         const scale = baseScale * zoom;
-        const sourceX = clamp((0 - offsetX) / scale, 0, sourceWidth);
-        const sourceY = clamp((0 - offsetY) / scale, 0, sourceHeight);
+        const sourceX = clamp(
+            (frameLeft - offsetX) / scale,
+            0,
+            Math.max(0, sourceWidth - 1),
+        );
+        const sourceY = clamp(
+            (frameTop - offsetY) / scale,
+            0,
+            Math.max(0, sourceHeight - 1),
+        );
         const sourceSide = Math.min(
-            stageWidth / scale,
+            frameSize / scale,
             sourceWidth - sourceX,
             sourceHeight - sourceY,
         );
@@ -395,10 +503,17 @@ export function initAvatarCropper() {
             return;
         }
 
+        const token = ++loadToken;
+
         try {
-            await loadFile(file);
+            const decoded = await decodeToCanvas(file);
+            if (token !== loadToken) return;
+
+            applySource(decoded);
             openDialog();
         } catch (error) {
+            if (token !== loadToken) return;
+
             showError(error?.message || "Gambar tidak bisa dibaca.");
             restoreCommitted();
         }
@@ -462,7 +577,7 @@ export function initAvatarCropper() {
         button.addEventListener("click", closeDialog);
     });
 
-    confirmButton?.addEventListener("click", confirmCrop);
+    confirmButton.addEventListener("click", confirmCrop);
 
     dialog.addEventListener("cancel", (event) => {
         event.preventDefault();
@@ -471,37 +586,41 @@ export function initAvatarCropper() {
 
     zoomInput.addEventListener("input", () => {
         const value = Number.parseFloat(zoomInput.value);
-        if (Number.isFinite(value)) {
-            zoomAt(value, stageWidth / 2, stageHeight / 2);
-        }
+        if (Number.isFinite(value)) zoomAt(value);
     });
 
     stage.addEventListener("pointerdown", (event) => {
         if (!dialog.open || !sourceWidth) return;
         if (event.pointerType === "mouse" && event.button !== 0) return;
 
-        stage.setPointerCapture?.(event.pointerId);
-        pointers.set(event.pointerId, pointerPoint(event));
+        try {
+            stage.setPointerCapture?.(event.pointerId);
+        } catch {
+            // Pointer sintetis / sudah lepas: abaikan, drag tetap jalan.
+        }
+
+        const point = pointerPoint(event);
+        pointers.set(event.pointerId, point);
 
         if (pointers.size === 1) {
-            dragPoint = pointerPoint(event);
+            frameDrag = {
+                id: event.pointerId,
+                startX: point.x,
+                startY: point.y,
+                left: frameLeft,
+                top: frameTop,
+            };
             pinchState = null;
         } else if (pointers.size === 2) {
             const [first, second] = [...pointers.values()];
-            const midpointX = (first.x + second.x) / 2;
-            const midpointY = (first.y + second.y) / 2;
-            const scale = baseScale * zoom;
-
             pinchState = {
                 distance: Math.max(
                     1,
                     Math.hypot(first.x - second.x, first.y - second.y),
                 ),
                 zoom,
-                sourceX: (midpointX - offsetX) / scale,
-                sourceY: (midpointY - offsetY) / scale,
             };
-            dragPoint = null;
+            frameDrag = null;
         }
     });
 
@@ -513,33 +632,20 @@ export function initAvatarCropper() {
 
         if (pointers.size >= 2 && pinchState) {
             const [first, second] = [...pointers.values()];
-            const midpointX = (first.x + second.x) / 2;
-            const midpointY = (first.y + second.y) / 2;
             const distance = Math.max(
                 1,
                 Math.hypot(first.x - second.x, first.y - second.y),
             );
-            const nextZoom = clamp(
-                pinchState.zoom * (distance / pinchState.distance),
-                1,
-                maxZoom,
-            );
 
-            zoom = nextZoom;
-            const scale = baseScale * zoom;
-            offsetX = midpointX - pinchState.sourceX * scale;
-            offsetY = midpointY - pinchState.sourceY * scale;
-            clampOffsets();
-            render();
+            zoomAt(pinchState.zoom * (distance / pinchState.distance));
             return;
         }
 
-        if (dragPoint) {
-            offsetX += point.x - dragPoint.x;
-            offsetY += point.y - dragPoint.y;
-            dragPoint = point;
-            clampOffsets();
-            render();
+        if (frameDrag && frameDrag.id === event.pointerId) {
+            moveFrame(
+                frameDrag.left + (point.x - frameDrag.startX),
+                frameDrag.top + (point.y - frameDrag.startY),
+            );
         }
     });
 
@@ -547,10 +653,17 @@ export function initAvatarCropper() {
         pointers.delete(event.pointerId);
 
         if (pointers.size === 1) {
-            dragPoint = [...pointers.values()][0];
+            const [id, point] = [...pointers.entries()][0];
+            frameDrag = {
+                id,
+                startX: point.x,
+                startY: point.y,
+                left: frameLeft,
+                top: frameTop,
+            };
             pinchState = null;
         } else if (pointers.size === 0) {
-            dragPoint = null;
+            frameDrag = null;
             pinchState = null;
         }
     }
@@ -564,9 +677,8 @@ export function initAvatarCropper() {
             if (!dialog.open || !sourceWidth) return;
 
             event.preventDefault();
-            const point = pointerPoint(event);
             const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
-            zoomAt(zoom * factor, point.x, point.y);
+            zoomAt(zoom * factor);
         },
         { passive: false },
     );
@@ -574,42 +686,37 @@ export function initAvatarCropper() {
     stage.addEventListener("keydown", (event) => {
         if (!dialog.open || !sourceWidth) return;
 
-        const step = 24;
+        const step = event.shiftKey ? 48 : 16;
 
         switch (event.key) {
             case "ArrowLeft":
-                offsetX += step;
+                moveFrame(frameLeft - step, frameTop);
                 break;
             case "ArrowRight":
-                offsetX -= step;
+                moveFrame(frameLeft + step, frameTop);
                 break;
             case "ArrowUp":
-                offsetY += step;
+                moveFrame(frameLeft, frameTop - step);
                 break;
             case "ArrowDown":
-                offsetY -= step;
+                moveFrame(frameLeft, frameTop + step);
                 break;
             case "+":
             case "=":
-                zoomAt(zoom * 1.1, stageWidth / 2, stageHeight / 2);
-                event.preventDefault();
-                return;
+                zoomAt(zoom * 1.1);
+                break;
             case "-":
             case "_":
-                zoomAt(zoom / 1.1, stageWidth / 2, stageHeight / 2);
-                event.preventDefault();
-                return;
+                zoomAt(zoom / 1.1);
+                break;
             case "0":
                 resetView();
-                event.preventDefault();
-                return;
+                break;
             default:
                 return;
         }
 
         event.preventDefault();
-        clampOffsets();
-        render();
     });
 
     stage.addEventListener("dblclick", () => {
