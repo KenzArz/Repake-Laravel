@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Banner;
 use App\Models\Category;
 use App\Models\CodArea;
 use App\Models\Conversation;
@@ -41,9 +40,9 @@ class DemoSeeder extends Seeder
             BannerSeeder::class,
         ]);
 
-        // Seeder inti dipakai juga oleh produksi, jadi gambar khusus demo
+        // Seeder inti dipakai juga oleh produksi, jadi ikon khusus demo
         // diterapkan setelahnya tanpa mengubah data bawaan produksi.
-        $this->configureDemoImages();
+        $this->configureCategoryIcons();
 
         [$pembeli, $penjual, $admin] = $this->createUsers();
         $products = $this->createProducts($penjual);
@@ -54,23 +53,12 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * Gambar khusus demo: banner promo dan ikon kategori diambil dari
-     * instance produksi supaya tampilan demo identik dengan aplikasi asli.
+     * Ikon kategori khusus demo diambil dari instance produksi supaya
+     * tampilan demo identik dengan aplikasi asli. Banner sudah diatur
+     * BannerSeeder dan tidak perlu ditimpa lagi.
      */
-    private function configureDemoImages(): void
+    private function configureCategoryIcons(): void
     {
-        $banners = [
-            1 => 'images/banners/repake-promo.webp',
-            2 => 'images/banners/keyboard.webp',
-            3 => 'images/banners/earbuds.webp',
-        ];
-
-        foreach ($banners as $sortOrder => $path) {
-            Banner::query()
-                ->where('sort_order', $sortOrder)
-                ->update(['image_path' => $path]);
-        }
-
         $icons = [
             'elektronik' => '/images/categories/elektronik.webp',
             'pakaian' => '/images/categories/pakaian.webp',

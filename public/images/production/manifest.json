@@ -1,7 +1,7 @@
 {
   "source": "https://repake.dpdns.org",
   "captured_at": "2026-12-04",
-  "note": "Aset contoh dari instance produksi RePake. Dipakai oleh ProductionSampleSeeder. File kategori, banner, dan logo tidak disalin karena identik dengan aset yang sudah ada di repo.",
+  "note": "Aset contoh dari instance produksi RePake. Foto produk dan avatar disalin ke folder ini; banner memakai file di public/images/banners karena kontennya identik dengan JPG live (promo utama diganti versi resolusi asli). Ikon kategori dan logo tidak disalin karena identik.",
   "products": [
     {
       "file": "products/arduino-uno-1.webp",
@@ -131,6 +131,35 @@
       "width": 580,
       "height": 580,
       "sha256": "fc001b65a1e924eb0d95f677d9ff06b730d2007a6487e5c60fa293550bd4b3fd"
+    }
+  ],
+  "banners": [
+    {
+      "file": "public/images/banners/repake-promo.webp",
+      "source_url": "https://repake.dpdns.org/storage/banners/QNq7b124NzP3omlMnMOzcY8UDhH7AVy1frR0ooiZ.jpg",
+      "title": "Promo RePake #1",
+      "width": 2752,
+      "height": 1536,
+      "sha256": "45b4624e340fd776625b0464c15d20d0d05f1ae9bbe6c42208c3d8c6d7c4a639",
+      "note": "Sumber live 2752x1536 JPEG; disimpan ulang sebagai WebP kualitas 85."
+    },
+    {
+      "file": "public/images/banners/keyboard.webp",
+      "source_url": "https://repake.dpdns.org/storage/banners/NDhSJ9TIEPPqucoxmOGMjwU7TlVZ9w54KdxX7RnD.jpg",
+      "title": "Promo RePake #2",
+      "width": 600,
+      "height": 400,
+      "sha256": "d839d1227324177fa36aac99e541ab71795e26c39f666f767edc27c62d6786a0",
+      "note": "Konten identik dengan JPG live 600x400; WebP repo dipertahankan."
+    },
+    {
+      "file": "public/images/banners/earbuds.webp",
+      "source_url": "https://repake.dpdns.org/storage/banners/IhJgtI3O1krKAsq0HS0yXfBbXdeEnMNpCA1XOXhq.jpg",
+      "title": "Promo RePake #3",
+      "width": 600,
+      "height": 338,
+      "sha256": "21cd1839e208b6af6aeb38745c4ab728d59d415bec6161e33a42726237d60f42",
+      "note": "Konten identik dengan JPG live 600x338; WebP repo dipertahankan."
     }
   ]
 }
