@@ -37,3 +37,9 @@ test('listing filters by category', function () {
         ->assertOk()
         ->assertSee('Kamera Tua');
 });
+
+test('listing survives a partial user_location session', function () {
+    $this->withSession(['user_location' => ['kota' => 'Tanah Abang']])
+        ->get(route('products.index'))
+        ->assertOk();
+});

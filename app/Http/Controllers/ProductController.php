@@ -272,10 +272,28 @@ class ProductController extends Controller
         }
 
         if (session()->has('user_location')) {
-            return session('user_location');
+            return $this->normalizeLocation(session('user_location'));
         }
 
         return ['kota' => null, 'lat' => null, 'lng' => null];
+    }
+
+    /**
+     * Pastikan session lokasi lama/parsial tetap punya kunci lengkap.
+     *
+     * @return array{kota: ?string, lat: ?float, lng: ?float}
+     */
+    private function normalizeLocation(mixed $location): array
+    {
+        $location = is_array($location) ? $location : [];
+
+        $kota = isset($location['kota']) ? trim((string) $location['kota']) : '';
+
+        return [
+            'kota' => $kota === '' ? null : $kota,
+            'lat' => isset($location['lat']) && is_numeric($location['lat']) ? (float) $location['lat'] : null,
+            'lng' => isset($location['lng']) && is_numeric($location['lng']) ? (float) $location['lng'] : null,
+        ];
     }
 
     /**
@@ -308,8 +326,8 @@ class ProductController extends Controller
             }
         }
 
-        $lat = $location['lat'];
-        $lng = $location['lng'];
+        $lat = $location['lat'] ?? null;
+        $lng = $location['lng'] ?? null;
 
         foreach (self::LOCATION_PRESETS as $key => $preset) {
             if (str_contains($normalized, $key) || in_array($withoutParens, $preset['keywords'], true)) {

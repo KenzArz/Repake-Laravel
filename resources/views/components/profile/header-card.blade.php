@@ -183,7 +183,7 @@
                 }
             };
 
-            const persistLocation = async (city) => {
+            const persistLocation = async (city, lat = null, lng = null) => {
                 const res = await fetch(saveUrl, {
                     method: 'PATCH',
                     headers: {
@@ -191,7 +191,7 @@
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': csrf,
                     },
-                    body: JSON.stringify({ kota: city }),
+                    body: JSON.stringify({ kota: city, lat, lng }),
                 });
                 if (!res.ok) throw new Error('Gagal menyimpan lokasi');
                 const data = await res.json();
@@ -205,7 +205,7 @@
                     const parts = stored.label.split(',');
                     const inferredCity = cleanCityName(parts[parts.length - 1]);
                     if (inferredCity) {
-                        persistLocation(inferredCity).catch(() => { });
+                        persistLocation(inferredCity, stored.lat ?? null, stored.lng ?? null).catch(() => { });
                         return;
                     }
                 }
@@ -236,7 +236,7 @@
                             );
 
                             if (!city) throw new Error('Kota tidak terdeteksi');
-                            await persistLocation(city);
+                            await persistLocation(city, latitude, longitude);
                         } catch {
                             btn.disabled = false;
                             btn.textContent = 'Gagal mendeteksi, coba lagi';

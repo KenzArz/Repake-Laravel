@@ -113,7 +113,7 @@ class HomeController extends Controller
         }
 
         if (session()->has('user_location')) {
-            return session('user_location');
+            return $this->normalizeLocation(session('user_location'));
         }
 
         $fallbackCity = $request->user()?->kota ?? session('user_profile.kota');
@@ -127,11 +127,29 @@ class HomeController extends Controller
     }
 
     /**
+     * Pastikan session lokasi lama/parsial tetap punya kunci lengkap.
+     *
+     * @return array{kota: ?string, lat: ?float, lng: ?float}
+     */
+    private function normalizeLocation(mixed $location): array
+    {
+        $location = is_array($location) ? $location : [];
+
+        $kota = isset($location['kota']) ? trim((string) $location['kota']) : '';
+
+        return [
+            'kota' => $kota === '' ? null : $kota,
+            'lat' => isset($location['lat']) && is_numeric($location['lat']) ? (float) $location['lat'] : null,
+            'lng' => isset($location['lng']) && is_numeric($location['lng']) ? (float) $location['lng'] : null,
+        ];
+    }
+
+    /**
      * @param  array{kota: ?string, lat: ?float, lng: ?float}  $userLocation
      */
     private function getNearbyProducts(Builder $baseQuery, array $userLocation, int $limit = 4): Collection
     {
-        if ($userLocation['kota'] === null && $userLocation['lat'] === null) {
+        if (($userLocation['kota'] ?? null) === null && ($userLocation['lat'] ?? null) === null) {
             return $baseQuery->latest()->take($limit)->get();
         }
 
@@ -180,8 +198,8 @@ class HomeController extends Controller
             $keywords[] = $withoutParens;
         }
 
-        $lat = $location['lat'];
-        $lng = $location['lng'];
+        $lat = $location['lat'] ?? null;
+        $lng = $location['lng'] ?? null;
 
         foreach (self::LOCATION_PRESETS as $key => $preset) {
             if (str_contains($normalized, $key) || in_array($withoutParens, $preset['keywords'], true)) {
