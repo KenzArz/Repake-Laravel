@@ -448,7 +448,7 @@ class ProductController extends Controller
             'reporter_id' => Auth::id(),
             'alasan' => $validated['alasan'],
             'keterangan' => $validated['keterangan'],
-            'bukti' => $request->hasFile('bukti') ? $request->file('bukti')->store('reports', 'public') : null,
+            'bukti' => $request->hasFile('bukti') ? $request->file('bukti')->store('reports', 'local') : null,
             'status' => Report::STATUS_PENDING,
         ]);
 

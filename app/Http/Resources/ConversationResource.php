@@ -21,9 +21,9 @@ class ConversationResource extends JsonResource
 
         return [
             'id' => $this->id,
-            'buyer' => $this->whenLoaded('buyer', fn () => new UserResource($this->buyer)),
-            'seller' => $this->whenLoaded('seller', fn () => new UserResource($this->seller)),
-            'other_user' => $other ? new UserResource($other) : null,
+            'buyer' => $this->whenLoaded('buyer', fn () => new PublicUserResource($this->buyer)),
+            'seller' => $this->whenLoaded('seller', fn () => new PublicUserResource($this->seller)),
+            'other_user' => $other ? new PublicUserResource($other) : null,
             'product' => $this->whenLoaded('product', fn () => $this->product ? [
                 'id' => $this->product->id,
                 'judul' => $this->product->judul,

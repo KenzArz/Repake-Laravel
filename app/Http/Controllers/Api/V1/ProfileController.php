@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\ProductResource;
+use App\Http\Resources\PublicUserResource;
 use App\Http\Resources\ReviewResource;
 use App\Http\Resources\UserResource;
 use App\Models\Product;
@@ -98,7 +99,7 @@ class ProfileController extends Controller
             ->get();
 
         return ApiResponse::success([
-            'user' => new UserResource($user),
+            'user' => new PublicUserResource($user),
             'stats' => $this->statsFor($user),
             'products' => ProductResource::collection($products),
             'reviews' => ReviewResource::collection($reviews),

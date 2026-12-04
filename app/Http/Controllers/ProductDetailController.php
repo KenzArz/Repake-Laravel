@@ -180,7 +180,7 @@ class ProductDetailController extends Controller
             'alasan' => $validated['alasan'],
             'keterangan' => $validated['keterangan'],
             'bukti' => $request->hasFile('bukti')
-                ? $request->file('bukti')->store('reports', 'public')
+                ? $request->file('bukti')->store('reports', 'local')
                 : null,
             'status' => Report::STATUS_PENDING,
         ]);

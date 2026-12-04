@@ -22,6 +22,8 @@ class DemoResetController extends Controller
     {
         abort_unless(config('demo.enabled'), 404);
 
+        abort_if(app()->isProduction(), 404);
+
         $user = $request->user();
         $adminEmail = config('demo.personas.admin');
 

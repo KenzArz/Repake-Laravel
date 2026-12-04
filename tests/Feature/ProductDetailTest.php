@@ -90,7 +90,7 @@ test('product from a banned seller is hidden from guests', function () {
 });
 
 test('authenticated user can submit report for a product', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $reporter = User::factory()->create();
     $response = $this->actingAs($reporter)
@@ -101,7 +101,7 @@ test('authenticated user can submit report for a product', function () {
         ]);
 
     $response->assertRedirect();
-    $response->assertSessionHas('report_success');
+    $response->assertSessionHas('success');
 
     $this->assertDatabaseHas('reports', [
         'product_id' => $this->product->id,

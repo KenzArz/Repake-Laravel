@@ -32,7 +32,7 @@ Route::post('/logout', [FirebaseAuthController::class, 'logout'])
 
 // Mode demo penilaian: login persona juri. Rute ini hanya hidup saat
 // DEMO_MODE=true dan sengaja berada di luar grup auth.
-Route::get('/demo/masuk/{persona}', [DemoLoginController::class, 'login'])
+Route::post('/demo/masuk/{persona}', [DemoLoginController::class, 'login'])
     ->middleware('throttle:30,1')
     ->name('demo.login');
 
@@ -94,6 +94,7 @@ Route::prefix('admin')
 
         // Detail & tindak lanjut laporan.
         Route::get('/reports/{report}', [AdminReportController::class, 'show'])->name('reports.show');
+        Route::get('/reports/{report}/bukti', [AdminReportController::class, 'bukti'])->name('reports.bukti');
         Route::patch('/reports/{report}/moderate', [AdminReportController::class, 'moderate'])->name('reports.moderate');
 
         // Kategori (index dialihkan ke tab kategori di dashboard).

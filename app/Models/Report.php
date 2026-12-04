@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class Report extends Model
 {
@@ -105,12 +104,15 @@ class Report extends Model
     }
 
     /**
-     * URL publik bukti laporan (disimpan di disk public/reports).
+     * URL bukti laporan. File disimpan di disk privat (`local`) sehingga
+     * hanya admin terautentikasi yang bisa membukanya lewat route khusus.
      */
     protected function buktiUrl(): Attribute
     {
         return Attribute::get(
-            fn (): ?string => filled($this->bukti) ? Storage::url($this->bukti) : null
+            fn (): ?string => filled($this->bukti)
+                ? route('admin.reports.bukti', ['report' => $this->id])
+                : null
         );
     }
 }
