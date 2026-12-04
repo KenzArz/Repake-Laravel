@@ -31,7 +31,7 @@
 
                 {{-- Kolom Kiri: Dropzone & Preview Gambar (Identik dengan Form Jual) --}}
                 <div class="lg:col-span-5">
-                    <div class="sticky top-6 space-y-4">
+                    <div class="space-y-4 lg:sticky lg:top-24">
 
                         <div id="dropzone"
                             class="group relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-200 bg-lime-50 p-6 text-center transition hover:border-lime-400 hover:bg-lime-100">
