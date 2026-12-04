@@ -21,6 +21,10 @@ class DemoLoginController extends Controller
     {
         abort_unless(config('demo.enabled'), 404);
 
+        // Mode demo tidak boleh hidup di produksi, meskipun DEMO_MODE
+        // terbawa ke environment server.
+        abort_if(app()->isProduction(), 404);
+
         $personas = config('demo.personas');
 
         abort_unless(is_array($personas) && array_key_exists($persona, $personas), 404);
@@ -57,7 +61,7 @@ class DemoLoginController extends Controller
      */
     private function destination(Request $request, string $persona): string
     {
-        $to = (string) $request->query('to', '');
+        $to = (string) $request->input('to', $request->query('to', ''));
         $path = $this->internalPath($to);
 
         if ($path === null) {

@@ -24,20 +24,6 @@
         </div>
 
         {{-- Flash Message --}}
-        @if (session('success'))
-            <div
-                class="mb-5 flex items-center justify-between rounded-xl border border-lime-300 bg-lime-50 p-3.5 text-xs font-semibold text-lime-900">
-                <div class="flex items-center gap-2">
-                    <svg viewBox="0 0 24 24" class="size-4 fill-current text-lime-700">
-                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                    </svg>
-                    <span>{{ session('success') }}</span>
-                </div>
-                <button type="button" onclick="this.parentElement.remove()"
-                    class="text-lime-700 hover:text-lime-900 cursor-pointer">✕</button>
-            </div>
-        @endif
-
         <div class="flex flex-col gap-4">
             {{-- Tingkat 1: Tab Peran (Pembelian vs Penjualan) --}}
             <div class="border-b border-neutral-200">
@@ -165,14 +151,12 @@
             </div>
 
             <div class="mt-6 flex items-center justify-end gap-2.5">
-                <button type="button" data-modal-cancel
-                    class="rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100 cursor-pointer">
+                <x-button type="button" variant="secondary" data-modal-cancel>
                     Kembali
-                </button>
-                <button type="button" id="order-confirm-submit"
-                    class="rounded-xl bg-lime-400 px-4 py-2 text-xs font-bold text-neutral-900 shadow-2xs transition hover:bg-lime-500 cursor-pointer">
+                </x-button>
+                <x-button type="button" id="order-confirm-submit">
                     Konfirmasi
-                </button>
+                </x-button>
             </div>
         </div>
     </div>
@@ -257,9 +241,14 @@
                 iconPrimary.classList.toggle('hidden', isDanger);
                 iconDanger.classList.toggle('hidden', !isDanger);
 
-                submitBtn.className = isDanger
-                    ? 'rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-red-700 cursor-pointer'
-                    : 'rounded-xl bg-lime-400 px-4 py-2 text-xs font-bold text-neutral-900 shadow-2xs transition hover:bg-lime-500 cursor-pointer';
+                // Jangan menimpa seluruh className: tombol memakai komponen x-button
+                // yang membawa kelas layout. Cukup tukar kelas warna sesuai varian.
+                submitBtn.classList.toggle('bg-red-600', isDanger);
+                submitBtn.classList.toggle('text-white', isDanger);
+                submitBtn.classList.toggle('hover:bg-red-700', isDanger);
+                submitBtn.classList.toggle('bg-lime-400', !isDanger);
+                submitBtn.classList.toggle('text-neutral-900', !isDanger);
+                submitBtn.classList.toggle('hover:bg-lime-500', !isDanger);
 
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');

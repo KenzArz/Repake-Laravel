@@ -83,16 +83,12 @@
 }
 
 /* ===== Typography Classes ===== */
+/*
+ * Utility `text-display`, `text-h1` … `text-caption` dihasilkan Tailwind
+ * dari token `@theme` di app.css. File ini hanya menata elemen dasar agar
+ * heading tanpa utility tetap memakai font dan ukuran yang benar.
+ */
 
-.text-display {
-  font-family: var(--text-display-font);
-  font-size: var(--text-display-size);
-  line-height: var(--text-display-height);
-  font-weight: var(--text-display-weight);
-  color: var(--color-text-primary);
-}
-
-.text-h1,
 h1 {
   font-family: var(--text-h1-font);
   font-size: var(--text-h1-size);

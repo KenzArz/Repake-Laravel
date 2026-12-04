@@ -1,13 +1,17 @@
 <?php
 
+use App\Http\Exceptions\WebErrorRedirector;
 use App\Http\Middleware\EnsureUserIsNotBanned;
 use App\Http\Middleware\IsAdmin;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TouchLastSeen;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -31,6 +35,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             TouchLastSeen::class,
         ]);
+
+        $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -43,13 +49,43 @@ return Application::configure(basePath: dirname(__DIR__))
             $limit = ini_get('upload_max_filesize') ?: '2M';
             $message = "Ukuran berkas melebihi batas server ({$limit}). Pilih gambar yang lebih kecil.";
 
+            // Kaitkan error ke field unggahan yang benar (images, bukti, avatar,
+            // image, icon_file) agar ditampilkan di dekat input terkait.
+            $field = array_key_first($request->allFiles()) ?: 'file';
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => $message,
-                    'errors' => ['image' => [$message]],
+                    'errors' => [$field => [$message]],
                 ], 413);
             }
 
-            return back()->withInput()->withErrors(['image' => $message]);
+            return back()->withInput()->withErrors([$field => $message])->with('error', $message);
+        });
+
+        // Error web (403/404/405/419/429) dialihkan ke beranda atau halaman
+        // asal dengan toast. Request JSON/API tidak disentuh.
+        $exceptions->render(function (HttpExceptionInterface $exception, Request $request) {
+            return app(WebErrorRedirector::class)->handle($request, $exception);
+        });
+
+        // Error server di produksi juga dialihkan, kecuali saat debug, request
+        // JSON/API, maintenance 503, atau error terjadi di beranda sendiri.
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
+            $status = $response->getStatusCode();
+
+            if ($status < 500 || $status === 503 || $request->is('api/*') || $request->expectsJson()) {
+                return $response;
+            }
+
+            if (config('app.debug') || $request->routeIs('home') || $request->is('/')) {
+                return $response;
+            }
+
+            try {
+                return app(WebErrorRedirector::class)->redirectAfterServerError($request);
+            } catch (Throwable) {
+                return $response;
+            }
         });
     })->create();

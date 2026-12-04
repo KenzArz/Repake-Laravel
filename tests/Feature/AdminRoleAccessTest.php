@@ -29,7 +29,8 @@ test('user with role mahasiswa cannot access admin dashboard', function () {
     $this->actingAs($student);
 
     $this->get(route('admin.dashboard'))
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });
 
 test('banned user is redirected even if role is admin', function () {

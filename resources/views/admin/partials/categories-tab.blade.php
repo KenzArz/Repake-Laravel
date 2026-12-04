@@ -67,13 +67,12 @@
                 </div>
             </div>
 
-            <button type="submit"
-                class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-lime-400 px-4 py-2.5 text-xs font-bold text-neutral-900 transition hover:bg-lime-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2">
+            <x-button type="submit">
                 <svg viewBox="0 0 24 24" class="size-3.5 fill-none stroke-current stroke-2.5" aria-hidden="true">
                     <path d="M12 5v14M5 12h14" />
                 </svg>
                 Tambah
-            </button>
+            </x-button>
         </div>
     </form>
 

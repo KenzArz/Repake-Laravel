@@ -71,6 +71,6 @@ class FavoriteController extends Controller
             ]);
         }
 
-        return back()->with('status', $message);
+        return back()->with('success', $message);
     }
 }

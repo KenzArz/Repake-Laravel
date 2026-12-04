@@ -1,78 +1,36 @@
 /**
  * Application Colors
- * Converted from app_colors.dart
- * 
- * This file contains all color definitions including base colors,
- * neutral scale, lime scale, semantic colors, surface colors,
- * border colors, text colors, and brand colors.
+ *
+ * Palet primitif (neutral, lime, brand, dan warna semantik) didefinisikan
+ * sekali di `@theme` pada `resources/css/app.css` agar Tailwind dapat
+ * menghasilkan utility-nya. File ini hanya menyimpan token turunan yang
+ * dipakai oleh kelas komponen di `theme.css` dan halaman lama.
+ *
+ * Jangan menambahkan nilai hex palet di sini — ubah di `@theme` supaya
+ * utility Tailwind dan token turunan selalu sinkron.
  */
 
 :root {
-    /* ===== Base Colors ===== */
-    --color-charcoal: #202320;
-    --color-lime: #b8d94e;
-    --color-off-white: #f5f5f0;
-    --color-gray: #d9dbd5;
-
-    /* ===== Neutral Scale ===== */
-    --color-neutral-50: #f5f5f0;
-    --color-neutral-100: #eaebe6;
-    --color-neutral-200: #d9dbd5;
-    --color-neutral-300: #c2c4be;
-    --color-neutral-400: #a4a6a1;
-    --color-neutral-500: #868984;
-    --color-neutral-600: #6a6d69;
-    --color-neutral-700: #515450;
-    --color-neutral-800: #3a3c39;
-    --color-neutral-900: #202320;
-
-    /* ===== Lime Scale ===== */
-    --color-lime-50: #eff2e0;
-    --color-lime-100: #e6eec8;
-    --color-lime-200: #dae8a7;
-    --color-lime-300: #cde387;
-    --color-lime-400: #c1dd66;
-    --color-lime-500: #b8d94e;
-    --color-lime-600: #9db846;
-    --color-lime-700: #81973d;
-    --color-lime-800: #647535;
-    --color-lime-900: #46502c;
-
-    /* ===== Semantic Colors ===== */
-    /* Success */
-    --color-success-base: #4c8b4a;
-    --color-success-tint: #e1e8dc;
-    --color-success-shade: #365735;
-
-    /* Warning */
-    --color-warning-base: #d9a23b;
-    --color-warning-tint: #f2ebda;
-    --color-warning-shade: #7c622e;
-
-    /* Error */
-    --color-error-base: #c1543f;
-    --color-error-tint: #efe2db;
-    --color-error-shade: #703c30;
-
-    /* Info */
-    --color-info-base: #4e7da6;
-    --color-info-tint: #e1e7e7;
-    --color-info-shade: #375063;
+    /* ===== Semantic aliases ===== */
+    --color-success-base: var(--color-success);
+    --color-warning-base: var(--color-warning);
+    --color-error-base: var(--color-danger);
+    --color-info-base: var(--color-info);
 
     /* ===== Surface Colors ===== */
-    --color-surface-page: #f5f5f0;
+    --color-surface-page: var(--color-off-white);
     --color-surface-elevated: #ffffff;
-    --color-surface-inverse: #202320;
+    --color-surface-inverse: var(--color-charcoal);
 
     /* ===== Border Colors ===== */
-    --color-border-default: #d9dbd5;
-    --color-border-strong: #a4a6a1;
+    --color-border-default: var(--color-neutral-200);
+    --color-border-strong: var(--color-neutral-400);
 
     /* ===== Text Colors ===== */
-    --color-text-primary: #202320;
-    --color-text-secondary: #6a6d69;
-    --color-text-muted: #868984;
-    --color-text-on-inverse: #f5f5f0;
+    --color-text-primary: var(--color-charcoal);
+    --color-text-secondary: var(--color-neutral-600);
+    --color-text-muted: var(--color-neutral-500);
+    --color-text-on-inverse: var(--color-off-white);
     --color-text-on-dark: #ffffff;
 
     /* ===== Additional Colors ===== */
@@ -94,7 +52,6 @@
     --color-on-surface-variant: var(--color-text-secondary);
     --color-outline: var(--color-border-strong);
     --color-outline-variant: var(--color-border-default);
-    --color-error: var(--color-error-base);
     --color-on-error: var(--color-text-on-dark);
     --color-inverse-surface: var(--color-surface-inverse);
     --color-on-inverse-surface: var(--color-text-on-inverse);

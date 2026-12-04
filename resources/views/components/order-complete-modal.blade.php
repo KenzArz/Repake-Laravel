@@ -59,14 +59,12 @@
                 </div>
 
                 <div class="mt-5 flex items-center justify-end gap-2.5 border-t border-neutral-100 pt-3">
-                    <button type="button" data-complete-cancel
-                        class="rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100 cursor-pointer">
+                    <x-button type="button" variant="secondary" data-complete-cancel>
                         Kembali
-                    </button>
-                    <button type="submit" id="complete-submit" disabled
-                        class="rounded-xl bg-lime-400 px-4 py-2 text-xs font-bold text-neutral-900 shadow-2xs transition hover:bg-lime-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
+                    </x-button>
+                    <x-button type="submit" id="complete-submit" disabled>
                         Selesaikan Transaksi
-                    </button>
+                    </x-button>
                 </div>
             </form>
         </div>

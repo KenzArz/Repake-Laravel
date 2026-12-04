@@ -77,6 +77,7 @@ test('sell form is reachable and not captured by the product detail wildcard', f
 
     $response->assertStatus(200);
     $response->assertSee('Pasang Barang');
+    $response->assertSee('lg:sticky lg:top-24', false);
 });
 
 test('guest cannot open the sell form', function () {

@@ -31,7 +31,7 @@
          data-timestamp="{{ $message->created_at?->getTimestamp() ?? 0 }}"
          data-version="{{ $message->updated_at?->getTimestamp() ?? 0 }}">
         @unless ($isMine)
-            <img src="{{ $otherAvatar }}" alt="" class="mt-0.5 size-6 shrink-0 rounded-full object-cover">
+            <x-avatar :src="$otherAvatar" size="xs" :border="false" bg="" class="mt-0.5" />
         @endunless
 
         <div class="flex {{ $imageCount > 0 ? 'max-w-[min(76%,18rem)]' : 'max-w-[min(80%,26rem)]' }} flex-col {{ $isMine ? 'items-end' : 'items-start' }}">
@@ -66,10 +66,9 @@
                             <div class="mt-2.5 flex gap-2" data-offer-actions>
                                 <form method="POST" action="{{ route('chat.offers.accept', [$conversation, $message]) }}" data-offer-action>
                                     @csrf
-                                    <button type="submit"
-                                            class="rounded-lg border border-neutral-900/40 bg-lime-500 px-4 py-1.5 text-[13px] font-semibold text-neutral-900 transition hover:bg-lime-600">
+                                    <x-button type="submit" size="sm" class="border border-neutral-900/40">
                                         Terima
-                                    </button>
+                                    </x-button>
                                 </form>
                                 <form method="POST" action="{{ route('chat.offers.reject', [$conversation, $message]) }}" data-offer-action>
                                     @csrf

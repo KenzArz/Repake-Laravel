@@ -9,23 +9,20 @@
     <div class="flex flex-col gap-4 sm:gap-5 md:flex-row md:items-center md:justify-between md:gap-6">
         {{-- Kiri: Avatar + Info User --}}
         <div class="flex items-start sm:items-center gap-3.5 sm:gap-5 min-w-0 {{ $isOwner ? 'pr-9 md:pr-0' : '' }}">
-            <div
-                class="size-16 sm:size-20 md:size-24 shrink-0 rounded-full bg-neutral-200 overflow-hidden border border-neutral-300 grid place-items-center select-none shadow-inner">
-                <img src="{{ !empty($profile['avatar_url']) ? $profile['avatar_url'] : asset('images/default-avatar.png') }}"
-                    alt="{{ $profile['name'] ?? 'Profil' }}" referrerpolicy="no-referrer"
-                    onerror="this.onerror=null; this.src='{{ asset('images/default-avatar.png') }}';"
-                    class="size-full object-cover">
-            </div>
+            <x-avatar :src="$profile['avatar_url'] ?? null" :alt="$profile['name'] ?? 'Profil'" size="2xl"
+                shadow="shadow-inner" class="select-none" />
 
             <div class="min-w-0 flex-1">
                 <h1
-                    class="text-lg sm:text-xl md:text-2xl font-black tracking-tight text-neutral-900 wrap-break-wordbreak-words leading-snug">
+                    class="text-lg sm:text-xl md:text-2xl font-black tracking-tight text-neutral-900 wrap-break-word leading-snug">
                     {{ $profile['name'] }}
                 </h1>
 
-                <p class="text-xs font-bold text-neutral-800 truncate">
-                    @<span>{{ $profile['username']}}</span>
-                </p>
+                @if (filled($profile['username'] ?? null))
+                    <p class="text-xs font-bold text-neutral-800 truncate">
+                        @<span>{{ $profile['username'] }}</span>
+                    </p>
+                @endif
 
                 @php
                     $bio = trim((string) ($profile['bio'] ?? ''));
@@ -77,13 +74,17 @@
             class="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end justify-between gap-3.5 sm:gap-4 border-t border-neutral-100 pt-3.5 md:border-t-0 md:pt-0 shrink-0">
             <div class="flex items-center justify-between md:justify-end gap-4">
                 <div class="text-left md:text-right">
+                    @php
+                        $rating = $profile['rating'] ?? null;
+                        $reviewsCount = (int) ($profile['reviews_count'] ?? 0);
+                        $soldCount = (int) ($profile['sold_count'] ?? 0);
+                    @endphp
                     <a href="{{ $ulasanUrl }}" class="group block">
                         <p
                             class="flex flex-wrap items-center gap-1 text-xs sm:text-sm font-bold text-neutral-900 group-hover:text-lime-700 transition">
                             <span class="text-amber-500">★</span>
-                            <span>{{ number_format($profile['rating'] ?? 4.5, 1) }}
-                                ({{ $profile['reviews_count'] ?? 67 }} ulasan) · {{ $profile['sold_count'] ?? 10 }}
-                                Terjual</span>
+                            <span>{{ $rating !== null ? number_format((float) $rating, 1) : '—' }}
+                                ({{ $reviewsCount }} ulasan)@if ($soldCount > 0) · {{ $soldCount }} Terjual @endif</span>
                         </p>
                         <p class="text-[11px] text-neutral-500 group-hover:underline">Rating &amp; Ulasan</p>
                     </a>
@@ -139,13 +140,16 @@
                 </div>
             @else
                 <div class="w-full sm:w-auto">
-                    <button type="button" id="seller-chat-open" @guest data-open-login @endguest @if (auth()->check() && $chatProducts->isEmpty()) disabled title="Penjual belum punya produk aktif" @endif
-                        class="flex items-center justify-center gap-2 rounded-lg bg-lime-400 px-6 py-2.5 text-xs font-bold text-neutral-900 transition hover:bg-lime-500 shadow-2xs w-full sm:w-auto whitespace-nowrap disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-500 disabled:hover:bg-neutral-200">
+                    <x-button type="button" id="seller-chat-open"
+                        :data-open-login="auth()->guest()"
+                        :disabled="auth()->check() && $chatProducts->isEmpty()"
+                        :title="auth()->check() && $chatProducts->isEmpty() ? 'Penjual belum punya produk aktif' : null"
+                        class="w-full whitespace-nowrap shadow-2xs sm:w-auto disabled:bg-neutral-200 disabled:text-neutral-500">
                         <svg viewBox="0 0 24 24" class="size-4 shrink-0 fill-none stroke-current stroke-2">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
                         <span>Chat Penjual</span>
-                    </button>
+                    </x-button>
                 </div>
             @endif
         </div>
@@ -179,7 +183,7 @@
                 }
             };
 
-            const persistLocation = async (city) => {
+            const persistLocation = async (city, lat = null, lng = null) => {
                 const res = await fetch(saveUrl, {
                     method: 'PATCH',
                     headers: {
@@ -187,7 +191,7 @@
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': csrf,
                     },
-                    body: JSON.stringify({ kota: city }),
+                    body: JSON.stringify({ kota: city, lat, lng }),
                 });
                 if (!res.ok) throw new Error('Gagal menyimpan lokasi');
                 const data = await res.json();
@@ -201,7 +205,7 @@
                     const parts = stored.label.split(',');
                     const inferredCity = cleanCityName(parts[parts.length - 1]);
                     if (inferredCity) {
-                        persistLocation(inferredCity).catch(() => { });
+                        persistLocation(inferredCity, stored.lat ?? null, stored.lng ?? null).catch(() => { });
                         return;
                     }
                 }
@@ -232,7 +236,7 @@
                             );
 
                             if (!city) throw new Error('Kota tidak terdeteksi');
-                            await persistLocation(city);
+                            await persistLocation(city, latitude, longitude);
                         } catch {
                             btn.disabled = false;
                             btn.textContent = 'Gagal mendeteksi, coba lagi';

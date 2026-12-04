@@ -162,6 +162,11 @@ if (document.getElementById("productEditForm")) {
 if (document.getElementById("location_search")) {
     import("./product-location").then((module) => module.initProductLocation());
 }
+/* Crop avatar — hanya dimuat di halaman edit profil */
+if (document.getElementById("avatar-cropper")) {
+    import("./avatar-cropper").then((module) => module.initAvatarCropper());
+}
+
 /* Detail produk — hanya dimuat di halaman detail produk */
 if (
     document.getElementById("product-desc") ||

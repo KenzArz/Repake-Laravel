@@ -9,7 +9,9 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
@@ -27,6 +29,21 @@ class ReportController extends Controller
         ]);
 
         return view('admin.partials.report-detail', ['report' => $report]);
+    }
+
+    /**
+     * Sajikan bukti laporan dari disk privat. Hanya admin yang lolos
+     * middleware grup admin yang bisa mencapai route ini.
+     */
+    public function bukti(Report $report): StreamedResponse
+    {
+        abort_if(blank($report->bukti), 404);
+
+        $disk = Storage::disk('local');
+
+        abort_unless($disk->exists($report->bukti), 404);
+
+        return $disk->response($report->bukti);
     }
 
     /**

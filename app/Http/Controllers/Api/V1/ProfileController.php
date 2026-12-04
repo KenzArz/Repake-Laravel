@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\ProductResource;
+use App\Http\Resources\PublicUserResource;
 use App\Http\Resources\ReviewResource;
 use App\Http\Resources\UserResource;
 use App\Models\Product;
@@ -14,6 +15,7 @@ use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProfileController extends Controller
@@ -98,7 +100,7 @@ class ProfileController extends Controller
             ->get();
 
         return ApiResponse::success([
-            'user' => new UserResource($user),
+            'user' => new PublicUserResource($user),
             'stats' => $this->statsFor($user),
             'products' => ProductResource::collection($products),
             'reviews' => ReviewResource::collection($reviews),
@@ -122,8 +124,10 @@ class ProfileController extends Controller
         $user->bio = ! empty($validated['bio']) ? trim($validated['bio']) : null;
 
         if ($request->hasFile('avatar')) {
+            $this->deleteStoredAvatar($user->avatar);
             $user->avatar = $request->file('avatar')->store('avatars', 'public');
         } elseif ($request->filled('remove_avatar') && $request->input('remove_avatar') == '1') {
+            $this->deleteStoredAvatar($user->avatar);
             $user->avatar = null;
         }
 
@@ -156,6 +160,7 @@ class ProfileController extends Controller
         }
 
         abort_if($user === null, 404);
+        abort_if($user->is_banned, 404);
 
         return $user;
     }
@@ -195,5 +200,27 @@ class ProfileController extends Controller
             'from' => $paginated->firstItem(),
             'to' => $paginated->lastItem(),
         ];
+    }
+
+    /**
+     * Hapus avatar lama di disk publik, tanpa menyentuh URL eksternal
+     * (foto Google) atau aset bawaan di public/.
+     */
+    private function deleteStoredAvatar(?string $path): void
+    {
+        if (
+            ! $path
+            || str_starts_with($path, 'http://')
+            || str_starts_with($path, 'https://')
+            || str_starts_with($path, '/')
+        ) {
+            return;
+        }
+
+        if (file_exists(public_path($path))) {
+            return;
+        }
+
+        Storage::disk('public')->delete($path);
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Report;
 use App\Models\Review;
+use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -92,10 +93,27 @@ class ProductDetailController extends Controller
         ];
 
         // Ulasan khusus produk ini (review per produk, tidak tercampur produk lain).
+        // Dipetakan ke struktur yang sama dengan kartu ulasan profil agar markup
+        // hanya hidup di satu komponen (x-profile.review-card).
         $productReviews = Review::with(['reviewer'])
             ->where('product_id', $product->id)
             ->latest()
-            ->get();
+            ->get()
+            ->map(fn (Review $review): array => [
+                'id' => $review->id,
+                'reviewer_id' => $review->reviewer_id,
+                'is_mine' => (string) $review->reviewer_id === (string) $viewer?->id,
+                'reviewer_name' => $review->reviewer?->name ?? 'Pembeli',
+                'reviewer_avatar' => $review->reviewer?->avatar_url ?? asset('images/default-avatar.png'),
+                'reviewer_url' => $review->reviewer?->profileUrl(),
+                'time_ago' => $review->created_at?->locale('id')->diffForHumans(['syntax' => CarbonInterface::DIFF_ABSOLUTE]).' lalu',
+                'rating' => $review->rating,
+                'comment' => $review->komentar ?? '',
+                'has_product' => false,
+                'product_title' => '',
+                'product_price' => '',
+                'product_image' => 'images/default-avatar.png',
+            ]);
 
         // Order pembeli ini pada produk ini. Ulasan hanya dibuka setelah
         // transaksi selesai, jadi order aktif (menunggu COD) tidak dihitung.
@@ -180,11 +198,11 @@ class ProductDetailController extends Controller
             'alasan' => $validated['alasan'],
             'keterangan' => $validated['keterangan'],
             'bukti' => $request->hasFile('bukti')
-                ? $request->file('bukti')->store('reports', 'public')
+                ? $request->file('bukti')->store('reports', 'local')
                 : null,
             'status' => Report::STATUS_PENDING,
         ]);
 
-        return back()->with('report_success', 'Laporan Anda berhasil dikirim. Tim RePake akan segera meninjau barang ini.');
+        return back()->with('success', 'Laporan Anda berhasil dikirim. Tim RePake akan segera meninjau barang ini.');
     }
 }

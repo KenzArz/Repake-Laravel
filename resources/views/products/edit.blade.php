@@ -21,7 +21,7 @@
         ])->all();
     @endphp
 
-    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <form action="{{ route('products.update', $product) }}" method="POST" enctype="multipart/form-data"
             id="productEditForm" novalidate>
             @csrf
@@ -31,44 +31,44 @@
 
                 {{-- Kolom Kiri: Dropzone & Preview Gambar (Identik dengan Form Jual) --}}
                 <div class="lg:col-span-5">
-                    <div class="sticky top-6 space-y-4">
+                    <div class="space-y-4 lg:sticky lg:top-24">
 
                         <div id="dropzone"
-                            class="group relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--color-border-default)] bg-[var(--color-lime-50)] p-6 text-center transition hover:border-[var(--color-lime)] hover:bg-[var(--color-lime-100)]">
+                            class="group relative flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-200 bg-lime-50 p-6 text-center transition hover:border-lime-400 hover:bg-lime-100">
 
                             <input type="file" id="imageInput" name="images[]" multiple
                                 accept="image/png, image/jpeg, image/jpg, image/webp" class="hidden">
 
                             <div
-                                class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-charcoal)] text-white shadow-md transition group-hover:scale-105">
-                                <svg class="h-8 w-8 text-[var(--color-lime)]" fill="none" viewBox="0 0 24 24"
+                                class="flex h-16 w-16 items-center justify-center rounded-2xl bg-neutral-900 text-white shadow-md transition group-hover:scale-105">
+                                <svg class="h-8 w-8 text-lime-600" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                             </div>
 
-                            <h3 class="mt-4 text-base font-bold text-[var(--color-text-primary)]">
+                            <h3 class="mt-4 text-base font-bold text-neutral-900">
                                 Pilih Sampai 3 Gambar Produk
                             </h3>
-                            <p class="mt-1 text-xs font-medium text-[var(--color-text-secondary)]">
+                            <p class="mt-1 text-xs font-medium text-neutral-600">
                                 Format otomatis dikompresi ke WebP. Gambar pertama otomatis jadi Cover.
                             </p>
                         </div>
 
                         <div id="imageErrorContainer"
-                            class="hidden flex items-center justify-between rounded-xl border border-[var(--color-error-base)] bg-red-50 p-3 text-xs font-semibold text-[var(--color-error-base)]">
+                            class="hidden flex items-center justify-between rounded-xl border border-red-400 bg-red-50 p-3 text-xs font-semibold text-red-600">
                             <span id="imageErrorMessage"></span>
                             <button type="button" id="closeErrorBtn"
                                 class="ml-2 text-red-500 hover:text-red-700 cursor-pointer">&times;</button>
                         </div>
 
                         @error('images')
-                            <p class="text-xs font-semibold text-[var(--color-error-base)]">{{ $message }}</p>
+                            <p class="text-xs font-semibold text-red-600">{{ $message }}</p>
                         @enderror
 
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5 text-xs font-medium text-[var(--color-text-secondary)]">
+                            <div class="flex items-center gap-1.5 text-xs font-medium text-neutral-600">
                                 <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                     stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -92,40 +92,40 @@
                 {{-- Kolom Kanan: Form Detail Produk (Identik dengan Form Jual) --}}
                 <div class="lg:col-span-7">
                     <div
-                        class="rounded-3xl border border-[var(--color-border-default)] bg-[var(--color-surface-elevated)] p-6 shadow-sm sm:p-8">
+                        class="rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xs sm:p-8">
 
                         <div
-                            class="mb-6 flex items-center justify-between gap-4 border-b border-[var(--color-border-default)] pb-4">
-                            <h1 class="text-xl font-extrabold text-[var(--color-text-primary)] sm:text-2xl">
+                            class="mb-6 flex items-center justify-between gap-4 border-b border-neutral-200 pb-4">
+                            <h1 class="text-xl font-extrabold text-neutral-900 sm:text-2xl">
                                 Edit <span id="headerProductTitle" class="text-lime-600">{{ $product->judul }}</span>
                             </h1>
                             <a href="{{ $product->detailUrl() }}"
-                                class="shrink-0 rounded-xl border border-[var(--color-border-default)] bg-[var(--color-surface-page)] px-3.5 py-2 text-xs font-bold text-[var(--color-text-secondary)] transition hover:bg-neutral-100 hover:text-[var(--color-text-primary)]">
+                                class="shrink-0 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2 text-xs font-bold text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900">
                                 Batal
                             </a>
                         </div>
 
                         <div class="space-y-6">
                             <div>
-                                <label for="judul" class="block text-sm font-bold text-[var(--color-text-primary)]">
+                                <label for="judul" class="block text-sm font-bold text-neutral-900">
                                     Nama Produk
                                 </label>
                                 <input type="text" id="judul" name="judul"
                                     value="{{ old('judul', $product->judul) }}" required
                                     placeholder="Masukkan nama barang..."
-                                    class="mt-2 w-full rounded-xl border border-[var(--color-border-default)] bg-[var(--color-surface-page)] px-4 py-3 text-sm text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] outline-none transition focus:border-[var(--color-lime)] focus:bg-white focus:ring-1 focus:ring-[var(--color-lime)]">
+                                    class="mt-2 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-900 placeholder-neutral-400 outline-none transition focus:border-lime-500 focus:bg-white focus:ring-1 focus:ring-lime-400">
                                 <p id="err-judul"
-                                    class="mt-1 text-xs text-[var(--color-error-base)] {{ $errors->has('judul') ? '' : 'hidden' }}">
+                                    class="mt-1 text-xs text-red-600 {{ $errors->has('judul') ? '' : 'hidden' }}">
                                     {{ $errors->first('judul') }}</p>
                             </div>
 
                             <div>
-                                <label for="category_id" class="block text-sm font-bold text-[var(--color-text-primary)]">
+                                <label for="category_id" class="block text-sm font-bold text-neutral-900">
                                     Kategori Produk
                                 </label>
                                 <div class="relative mt-2">
                                     <select id="category_id" name="category_id" required
-                                        class="w-full appearance-none rounded-xl border border-[var(--color-border-default)] bg-[var(--color-surface-page)] px-4 py-3 text-sm text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-lime)] focus:bg-white focus:ring-1 focus:ring-[var(--color-lime)]">
+                                        class="w-full appearance-none rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-900 outline-none transition focus:border-lime-500 focus:bg-white focus:ring-1 focus:ring-lime-400">
                                         <option value="" disabled
                                             {{ old('category_id', $product->category_id) ? '' : 'selected' }}>Pilih
                                             kategori...</option>
@@ -137,7 +137,7 @@
                                         @endforeach
                                     </select>
                                     <div
-                                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[var(--color-text-secondary)]">
+                                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-neutral-600">
                                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M19 9l-7 7-7-7" />
@@ -145,12 +145,12 @@
                                     </div>
                                 </div>
                                 <p id="err-category_id"
-                                    class="mt-1 text-xs text-[var(--color-error-base)] {{ $errors->has('category_id') ? '' : 'hidden' }}">
+                                    class="mt-1 text-xs text-red-600 {{ $errors->has('category_id') ? '' : 'hidden' }}">
                                     {{ $errors->first('category_id') }}</p>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-bold text-[var(--color-text-primary)]">
+                                <label class="block text-sm font-bold text-neutral-900">
                                     Kondisi Produk
                                 </label>
                                 <div class="mt-2 flex flex-wrap gap-2.5">
@@ -164,19 +164,19 @@
                                             <input type="radio" name="kondisi" value="{{ $kondisi }}" class="peer hidden"
                                                 {{ $selectedKondisi === $kondisi ? 'checked' : '' }}>
                                             <span
-                                                class="inline-block rounded-full border border-[var(--color-border-default)] bg-[var(--color-surface-page)] px-5 py-2 text-xs font-semibold text-[var(--color-text-primary)] transition peer-checked:border-[var(--color-lime)] peer-checked:bg-[var(--color-lime)] peer-checked:text-[var(--color-charcoal)] peer-checked:shadow-sm">
+                                                class="inline-block rounded-full border border-neutral-200 bg-neutral-50 px-5 py-2 text-xs font-semibold text-neutral-900 transition peer-checked:border-lime-400 peer-checked:bg-lime-400 peer-checked:text-neutral-900 peer-checked:shadow-sm">
                                                 {{ $kondisi }}
                                             </span>
                                         </label>
                                     @endforeach
                                 </div>
                                 <p id="err-kondisi"
-                                    class="mt-1 text-xs text-[var(--color-error-base)] {{ $errors->has('kondisi') ? '' : 'hidden' }}">
+                                    class="mt-1 text-xs text-red-600 {{ $errors->has('kondisi') ? '' : 'hidden' }}">
                                     {{ $errors->first('kondisi') }}</p>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-bold text-[var(--color-text-primary)]">
+                                <label class="block text-sm font-bold text-neutral-900">
                                     Status Barang
                                 </label>
                                 <div class="mt-2 flex flex-wrap gap-2.5">
@@ -194,7 +194,7 @@
                                             <input type="radio" name="status" value="{{ $val }}" class="peer hidden"
                                                 {{ $selectedStatus === $val ? 'checked' : '' }}>
                                             <span
-                                                class="inline-block rounded-full border border-[var(--color-border-default)] bg-[var(--color-surface-page)] px-5 py-2 text-xs font-semibold text-[var(--color-text-primary)] transition peer-checked:border-[var(--color-lime)] peer-checked:bg-[var(--color-lime)] peer-checked:text-[var(--color-charcoal)] peer-checked:shadow-sm">
+                                                class="inline-block rounded-full border border-neutral-200 bg-neutral-50 px-5 py-2 text-xs font-semibold text-neutral-900 transition peer-checked:border-lime-400 peer-checked:bg-lime-400 peer-checked:text-neutral-900 peer-checked:shadow-sm">
                                                 {{ $label }}
                                             </span>
                                         </label>
@@ -203,33 +203,33 @@
                             </div>
 
                             <div>
-                                <label for="harga" class="block text-sm font-bold text-[var(--color-text-primary)]">
+                                <label for="harga" class="block text-sm font-bold text-neutral-900">
                                     Harga
                                 </label>
                                 <div class="relative mt-2">
                                     <span
-                                        class="absolute inset-y-0 left-0 flex items-center pl-4 text-sm font-semibold text-[var(--color-text-primary)]">
+                                        class="absolute inset-y-0 left-0 flex items-center pl-4 text-sm font-semibold text-neutral-900">
                                         Rp.
                                     </span>
                                     <input type="number" id="harga" name="harga"
                                         value="{{ old('harga', $product->harga) }}" required min="0" step="500"
                                         placeholder="Masukkan harga..."
-                                        class="w-full rounded-xl border border-[var(--color-border-default)] bg-[var(--color-surface-page)] py-3 pl-12 pr-4 text-sm text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] outline-none transition focus:border-[var(--color-lime)] focus:bg-white focus:ring-1 focus:ring-[var(--color-lime)]">
+                                        class="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-3 pl-12 pr-4 text-sm text-neutral-900 placeholder-neutral-400 outline-none transition focus:border-lime-500 focus:bg-white focus:ring-1 focus:ring-lime-400">
                                 </div>
                                 <p id="err-harga"
-                                    class="mt-1 text-xs text-[var(--color-error-base)] {{ $errors->has('harga') ? '' : 'hidden' }}">
+                                    class="mt-1 text-xs text-red-600 {{ $errors->has('harga') ? '' : 'hidden' }}">
                                     {{ $errors->first('harga') }}</p>
                             </div>
 
                             <div>
-                                <label for="deskripsi" class="block text-sm font-bold text-[var(--color-text-primary)]">
+                                <label for="deskripsi" class="block text-sm font-bold text-neutral-900">
                                     Deskripsi
                                 </label>
                                 <textarea id="deskripsi" name="deskripsi" rows="4" required
                                     placeholder="Jelaskan kondisi, ukuran, kelengkapan, kekurangan, atau hal lain yang perlu diketahui pembeli..."
-                                    class="mt-2 w-full rounded-xl border border-[var(--color-border-default)] bg-[var(--color-surface-page)] p-4 text-sm text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] outline-none transition focus:border-[var(--color-lime)] focus:bg-white focus:ring-1 focus:ring-[var(--color-lime)]">{{ old('deskripsi', $product->deskripsi) }}</textarea>
+                                    class="mt-2 w-full rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-900 placeholder-neutral-400 outline-none transition focus:border-lime-500 focus:bg-white focus:ring-1 focus:ring-lime-400">{{ old('deskripsi', $product->deskripsi) }}</textarea>
                                 <p id="err-deskripsi"
-                                    class="mt-1 text-xs text-[var(--color-error-base)] {{ $errors->has('deskripsi') ? '' : 'hidden' }}">
+                                    class="mt-1 text-xs text-red-600 {{ $errors->has('deskripsi') ? '' : 'hidden' }}">
                                     {{ $errors->first('deskripsi') }}</p>
                             </div>
 
@@ -238,7 +238,7 @@
                                 <div>
                                     <div class="flex items-center justify-between">
                                         <label for="location_search"
-                                            class="block text-xs font-bold text-[var(--color-text-primary)]">
+                                            class="block text-xs font-bold text-neutral-900">
                                             Area / Titik COD
                                         </label>
                                         <button type="button" id="btn-live-location"
@@ -267,7 +267,7 @@
                                         <input type="text" id="location_search" name="cod_place_name"
                                             value="{{ old('cod_place_name', $defaultPlace) }}" required
                                             autocomplete="off" placeholder="Cari tempat COD di Maps..."
-                                            class="w-full rounded-xl border border-[var(--color-border-default)] bg-[var(--color-surface-page)] py-2.5 pl-9 pr-3 text-xs text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] outline-none transition focus:border-[var(--color-lime)] focus:bg-white">
+                                            class="w-full rounded-xl border border-neutral-200 bg-neutral-50 py-2.5 pl-9 pr-3 text-xs text-neutral-900 placeholder-neutral-400 outline-none transition focus:border-lime-500 focus:bg-white">
 
                                         <input type="hidden" id="kota" name="kota"
                                             value="{{ old('kota', $product->kota) }}">
@@ -282,36 +282,35 @@
                                     <p id="location-status" class="mt-1 hidden text-[11px] font-medium text-neutral-500">
                                     </p>
                                     <p id="err-kota"
-                                        class="mt-1 text-xs text-[var(--color-error-base)] {{ $errors->has('kota') ? '' : 'hidden' }}">
+                                        class="mt-1 text-xs text-red-600 {{ $errors->has('kota') ? '' : 'hidden' }}">
                                         {{ $errors->first('kota') }}</p>
                                 </div>
 
                                 {{-- 2. Patokan Lokasi (Teks Bebas) --}}
                                 <div>
                                     <label for="patokan_lokasi"
-                                        class="block text-xs font-bold text-[var(--color-text-primary)]">
+                                        class="block text-xs font-bold text-neutral-900">
                                         Patokan Lokasi <span
                                             class="text-[10px] font-normal text-neutral-400">(Opsional)</span>
                                     </label>
                                     <input type="text" id="patokan_lokasi" name="patokan_lokasi"
                                         value="{{ old('patokan_lokasi', $product->patokan_lokasi) }}"
                                         placeholder="Contoh: Depan Gd. H. Oemar Said"
-                                        class="mt-1 w-full rounded-xl border border-[var(--color-border-default)] bg-[var(--color-surface-page)] px-3 py-2.5 text-xs text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] outline-none transition focus:border-[var(--color-lime)] focus:bg-white">
+                                        class="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-xs text-neutral-900 placeholder-neutral-400 outline-none transition focus:border-lime-500 focus:bg-white">
                                     <p id="err-patokan_lokasi"
-                                        class="mt-1 text-xs text-[var(--color-error-base)] {{ $errors->has('patokan_lokasi') ? '' : 'hidden' }}">
+                                        class="mt-1 text-xs text-red-600 {{ $errors->has('patokan_lokasi') ? '' : 'hidden' }}">
                                         {{ $errors->first('patokan_lokasi') }}</p>
                                 </div>
                             </div>
 
                             <p id="formError"
-                                class="hidden rounded-xl border border-[var(--color-error-base)] bg-red-50 p-3 text-xs font-semibold text-[var(--color-error-base)]">
+                                class="hidden rounded-xl border border-red-400 bg-red-50 p-3 text-xs font-semibold text-red-600">
                             </p>
 
                             <div class="pt-2">
-                                <button type="submit"
-                                    class="w-full rounded-2xl bg-[var(--color-lime)] py-3.5 text-sm font-extrabold text-[var(--color-charcoal)] shadow-md transition hover:bg-[#a8c942] active:scale-[0.99] cursor-pointer">
+                                <x-button type="submit" size="lg" class="w-full shadow-md">
                                     Simpan Perubahan
-                                </button>
+                                </x-button>
                             </div>
 
                         </div>

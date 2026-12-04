@@ -98,7 +98,7 @@ class FirebaseAuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('status', 'Anda telah keluar dari akun.');
+        return redirect()->route('home')->with('info', 'Anda telah keluar dari akun.');
     }
 
     /**

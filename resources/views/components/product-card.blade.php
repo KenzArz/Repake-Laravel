@@ -13,32 +13,14 @@
 
     $sellerName = $product->user?->name ?? $product->penjual ?? 'Penjual';
     $sellerUrl = $product->user?->profileUrl();
-    $sellerAvatar = $product->user?->avatar ?? $product->avatar ?? null;
-    $defaultAvatarUrl = asset('images/default-avatar.png');
-    $fallbackUiAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($sellerName) . '&background=B8E639&color=1c1917';
-    $avatarSrc = !empty($sellerAvatar)
-        ? (str_starts_with($sellerAvatar, 'http') ? $sellerAvatar : asset($sellerAvatar))
-        : $defaultAvatarUrl;
 @endphp
 
 <article
     class="group relative flex h-full flex-col rounded-xl border border-neutral-200/80 bg-white p-2.5 shadow-2xs transition-all duration-300 ease-out hover:-translate-y-1 hover:border-lime-400/90 hover:shadow-lg hover:shadow-neutral-900/8">
     {{-- Header penjual: avatar & nama menuju profil publik penjual (z-10 agar di atas stretched link) --}}
     <div class="flex items-center gap-2 pb-2">
-        @if ($sellerUrl)
-            <a href="{{ $sellerUrl }}" title="Lihat profil {{ $sellerName }}"
-                class="relative z-10 block size-7 shrink-0 overflow-hidden rounded-full border border-neutral-300 bg-neutral-200 transition-transform duration-200 hover:scale-105 hover:ring-2 hover:ring-lime-400">
-                <img src="{{ $product->penjual_avatar }}" alt="{{ $product->penjual }}" referrerpolicy="no-referrer"
-                    class="size-full object-cover"
-                    onerror="this.onerror=null; this.src='{{ asset('images/default-avatar.png') }}';">
-            </a>
-        @else
-            <div class="size-7 shrink-0 overflow-hidden rounded-full border border-neutral-300 bg-neutral-200">
-                <img src="{{ $product->penjual_avatar }}" alt="{{ $product->penjual }}" referrerpolicy="no-referrer"
-                    class="size-full object-cover"
-                    onerror="this.onerror=null; this.src='{{ asset('images/default-avatar.png') }}';">
-            </div>
-        @endif
+        <x-avatar :href="$sellerUrl" :src="$product->penjual_avatar" :alt="$sellerName" size="sm"
+            class="relative z-10" />
         <div class="min-w-0 flex-1 leading-tight">
             <p class="truncate text-xs font-bold text-neutral-900">
                 @if ($sellerUrl)

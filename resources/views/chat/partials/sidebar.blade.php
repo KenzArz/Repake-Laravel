@@ -85,7 +85,7 @@ $unreadTotal = $conversations->sum('unread_count');
         data-search-text="{{ $searchText }}"
         class="block rounded-xl px-2.5 py-2.5 transition {{ $isActive ? 'bg-lime-100' : 'hover:bg-neutral-200/50' }}">
         <div class="flex items-start gap-2.5">
-            <img src="{{ $avatar }}" alt="" class="mt-0.5 size-8 shrink-0 rounded-full object-cover">
+            <x-avatar :src="$avatar" size="md" :border="false" bg="" class="mt-0.5" />
 
             <div class="min-w-0 flex-1">
                 <div class="flex items-baseline justify-between gap-2">

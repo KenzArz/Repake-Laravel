@@ -52,7 +52,7 @@ test('an offer requires an amount', function () {
 test('only the buyer can send an offer', function () {
     $this->actingAs($this->seller);
 
-    $this->post(route('chat.messages.store', $this->conversation), [
+    $this->postJson(route('chat.messages.store', $this->conversation), [
         'type' => 'offer',
         'offer_amount' => 100000,
     ])->assertForbidden();
@@ -127,11 +127,11 @@ test('only the offer sender can edit or cancel it', function () {
     ]);
 
     $this->actingAs($this->seller)
-        ->put(route('chat.offers.update', [$this->conversation, $message]), ['offer_amount' => 1000])
+        ->putJson(route('chat.offers.update', [$this->conversation, $message]), ['offer_amount' => 1000])
         ->assertForbidden();
 
     $this->actingAs($this->seller)
-        ->post(route('chat.offers.cancel', [$this->conversation, $message]))
+        ->postJson(route('chat.offers.cancel', [$this->conversation, $message]))
         ->assertForbidden();
 
     expect($message->refresh()->offer_amount)->toBe(150000)
@@ -228,7 +228,8 @@ test('only the seller can complete the transaction', function () {
 
     $this->actingAs($this->buyer)
         ->post(route('chat.sold', $this->conversation), ['completion_type' => Order::COMPLETION_STOCK_OUT])
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     expect($this->product->refresh()->status)->toBe(Product::STATUS_DIJUAL);
 });
@@ -371,7 +372,7 @@ test('the buyer cannot decide on their own offer', function () {
     ]);
 
     $this->actingAs($this->buyer)
-        ->post(route('chat.offers.accept', [$this->conversation, $message]))
+        ->postJson(route('chat.offers.accept', [$this->conversation, $message]))
         ->assertForbidden();
 
     expect(Order::count())->toBe(0);
@@ -384,7 +385,7 @@ test('a non-participant cannot decide on an offer', function () {
     ]);
 
     $this->actingAs(User::factory()->create())
-        ->post(route('chat.offers.accept', [$this->conversation, $message]))
+        ->postJson(route('chat.offers.accept', [$this->conversation, $message]))
         ->assertNotFound();
 });
 
@@ -414,7 +415,7 @@ test('a text message cannot be decided as an offer', function () {
     ]);
 
     $this->actingAs($this->seller)
-        ->post(route('chat.offers.accept', [$this->conversation, $message]))
+        ->postJson(route('chat.offers.accept', [$this->conversation, $message]))
         ->assertNotFound();
 });
 
@@ -514,7 +515,8 @@ test('a non-participant cannot confirm receipt', function () {
 
     $this->actingAs(User::factory()->create())
         ->patch(route('orders.update-status', $order), ['status' => Order::STATUS_SELESAI])
-        ->assertForbidden();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     expect($order->refresh()->status)->toBe(Order::STATUS_DISEPAKATI);
 });

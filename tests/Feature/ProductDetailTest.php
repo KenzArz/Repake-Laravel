@@ -43,13 +43,15 @@ test('product marked as non-negotiable still shows the offer form', function () 
 test('returns 404 for non-existent product', function () {
     $response = $this->get(route('products.show', 99999));
 
-    $response->assertStatus(404);
+    $response->assertRedirect(route('home'))->assertSessionHas('error');
 });
 
 test('suspended product is hidden from guests but visible to its owner', function () {
     $this->product->update(['status' => Product::STATUS_DITANGGUIHKAN]);
 
-    $this->get($this->product->detailUrl())->assertNotFound();
+    $this->get($this->product->detailUrl())
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     $this->actingAs(User::find($this->product->user_id))
         ->get($this->product->detailUrl())
@@ -60,7 +62,9 @@ test('suspended product is hidden from guests but visible to its owner', functio
 test('sold product is hidden from guests but visible to its owner', function () {
     $this->product->update(['status' => Product::STATUS_TERJUAL]);
 
-    $this->get($this->product->detailUrl())->assertNotFound();
+    $this->get($this->product->detailUrl())
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     $this->actingAs(User::find($this->product->user_id))
         ->get($this->product->detailUrl())
@@ -86,11 +90,13 @@ test('sold product stays visible to the buyer who ordered it', function () {
 test('product from a banned seller is hidden from guests', function () {
     User::whereKey($this->product->user_id)->update(['is_banned' => true]);
 
-    $this->get($this->product->detailUrl())->assertNotFound();
+    $this->get($this->product->detailUrl())
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });
 
 test('authenticated user can submit report for a product', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $reporter = User::factory()->create();
     $response = $this->actingAs($reporter)
@@ -101,7 +107,7 @@ test('authenticated user can submit report for a product', function () {
         ]);
 
     $response->assertRedirect();
-    $response->assertSessionHas('report_success');
+    $response->assertSessionHas('success');
 
     $this->assertDatabaseHas('reports', [
         'product_id' => $this->product->id,
@@ -133,7 +139,7 @@ test('product owner cannot report their own product', function () {
             'keterangan' => 'Produk saya sendiri.',
         ]);
 
-    $response->assertForbidden();
+    $response->assertRedirect(route('home'))->assertSessionHas('error');
     $this->assertDatabaseCount('reports', 0);
 });
 

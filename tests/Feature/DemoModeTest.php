@@ -32,14 +32,18 @@ function fakeDemoFirebaseLookup(array $overrides = []): void
 test('demo login is not found when demo mode is off', function () {
     config(['demo.enabled' => false]);
 
-    $this->get(route('demo.login', ['persona' => 'pembeli']))->assertNotFound();
+    $this->post(route('demo.login', ['persona' => 'pembeli']))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });
 
 test('demo login rejects a persona outside the configured list', function () {
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'penyusup']))->assertNotFound();
+    $this->post(route('demo.login', ['persona' => 'penyusup']))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
     $this->assertGuest();
 });
 
@@ -47,7 +51,7 @@ test('demo login signs in the expected persona', function (string $persona, stri
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => $persona]))
+    $this->post(route('demo.login', ['persona' => $persona]))
         ->assertRedirect($tujuan);
 
     $user = User::query()->where('email', config("demo.personas.{$persona}"))->sole();
@@ -65,7 +69,7 @@ test('demo login writes the profile session used by the navbar', function () {
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'pembeli']))->assertRedirect(route('home'));
+    $this->post(route('demo.login', ['persona' => 'pembeli']))->assertRedirect(route('home'));
 
     $profile = session('user_profile');
 
@@ -79,7 +83,7 @@ test('demo login keeps an internal destination', function () {
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'penjual', 'to' => '/chat/1']))
+    $this->post(route('demo.login', ['persona' => 'penjual', 'to' => '/chat/1']))
         ->assertRedirect('/chat/1');
 });
 
@@ -87,7 +91,7 @@ test('demo login never redirects to an external destination', function (string $
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'pembeli', 'to' => $destination]))
+    $this->post(route('demo.login', ['persona' => 'pembeli', 'to' => $destination]))
         ->assertRedirect(route('home'));
 })->with([
     'absolute url' => 'https://evil.com',
@@ -100,10 +104,10 @@ test('demo login sends a non-admin persona to home from an admin page', function
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'pembeli', 'to' => '/admin/dashboard']))
+    $this->post(route('demo.login', ['persona' => 'pembeli', 'to' => '/admin/dashboard']))
         ->assertRedirect(route('home'));
 
-    $this->get(route('demo.login', ['persona' => 'penjual', 'to' => '/admin/dashboard']))
+    $this->post(route('demo.login', ['persona' => 'penjual', 'to' => '/admin/dashboard']))
         ->assertRedirect(route('home'));
 });
 
@@ -111,7 +115,7 @@ test('demo login sends a non-admin persona to home from a page it does not own',
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'pembeli', 'to' => '/products/abc/edit']))
+    $this->post(route('demo.login', ['persona' => 'pembeli', 'to' => '/products/abc/edit']))
         ->assertRedirect(route('home'));
 });
 
@@ -119,10 +123,10 @@ test('demo login keeps a safe page with its query string', function () {
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'pembeli', 'to' => '/products?kategori=olahraga']))
+    $this->post(route('demo.login', ['persona' => 'pembeli', 'to' => '/products?kategori=olahraga']))
         ->assertRedirect('/products?kategori=olahraga');
 
-    $this->get(route('demo.login', ['persona' => 'penjual', 'to' => '/produk/tumbler-corkcicle-750ml']))
+    $this->post(route('demo.login', ['persona' => 'penjual', 'to' => '/produk/tumbler-corkcicle-750ml']))
         ->assertRedirect('/produk/tumbler-corkcicle-750ml');
 });
 
@@ -130,7 +134,7 @@ test('demo login rejects a destination with traversal segments', function () {
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'pembeli', 'to' => '/produk/../admin/dashboard']))
+    $this->post(route('demo.login', ['persona' => 'pembeli', 'to' => '/produk/../admin/dashboard']))
         ->assertRedirect(route('home'));
 });
 
@@ -138,7 +142,7 @@ test('demo admin lands on the dashboard from a non-admin page', function () {
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'admin', 'to' => '/chat/1']))
+    $this->post(route('demo.login', ['persona' => 'admin', 'to' => '/chat/1']))
         ->assertRedirect('/admin/dashboard');
 });
 
@@ -146,7 +150,7 @@ test('demo admin keeps an admin page', function () {
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'admin', 'to' => '/admin/reports/abc']))
+    $this->post(route('demo.login', ['persona' => 'admin', 'to' => '/admin/reports/abc']))
         ->assertRedirect('/admin/reports/abc');
 });
 
@@ -166,7 +170,7 @@ test('demo buyer sees seeded products and a pending offer', function () {
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'pembeli']))->assertRedirect(route('home'));
+    $this->post(route('demo.login', ['persona' => 'pembeli']))->assertRedirect(route('home'));
 
     $this->get(route('home'))
         ->assertOk()
@@ -182,13 +186,14 @@ test('demo panel keeps the current conversation when switching persona', functio
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'pembeli']))->assertRedirect(route('home'));
+    $this->post(route('demo.login', ['persona' => 'pembeli']))->assertRedirect(route('home'));
 
     $conversation = Conversation::query()->orderBy('id')->firstOrFail();
 
     $this->get(route('chat.show', ['conversation' => $conversation]))
         ->assertOk()
-        ->assertSee('demo/masuk/penjual?to='.urlencode('/chat/'.$conversation->id));
+        ->assertSee('demo/masuk/penjual', false)
+        ->assertSee('name="to" value="/chat/'.$conversation->id.'"', false);
 });
 
 test('demo panel only offers the reset button to the admin persona', function () {
@@ -202,14 +207,14 @@ test('demo panel only offers the reset button to the admin persona', function ()
         ->assertDontSee('Reset data demo hanya tersedia untuk persona Admin.');
 
     // Pembeli: tetap tanpa tombol reset.
-    $this->get(route('demo.login', ['persona' => 'pembeli']));
+    $this->post(route('demo.login', ['persona' => 'pembeli']));
 
     $this->get(route('home'))
         ->assertOk()
         ->assertDontSee('Reset Data Demo');
 
     // Admin: tombol reset tersedia di dashboard.
-    $this->get(route('demo.login', ['persona' => 'admin', 'to' => '/admin/dashboard']));
+    $this->post(route('demo.login', ['persona' => 'admin', 'to' => '/admin/dashboard']));
 
     $this->get(route('admin.dashboard'))
         ->assertOk()
@@ -218,18 +223,24 @@ test('demo panel only offers the reset button to the admin persona', function ()
 
 test('demo reset is only reachable by the admin persona in demo mode', function () {
     config(['demo.enabled' => false]);
-    $this->post(route('demo.reset'))->assertNotFound();
+    $this->post(route('demo.reset'))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     config(['demo.enabled' => true]);
     $this->seed(DemoSeeder::class);
 
-    $this->get(route('demo.login', ['persona' => 'pembeli']));
+    $this->post(route('demo.login', ['persona' => 'pembeli']));
 
-    $this->post(route('demo.reset'))->assertForbidden();
+    $this->post(route('demo.reset'))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     $this->post(route('logout'));
 
-    $this->post(route('demo.reset'))->assertForbidden();
+    $this->post(route('demo.reset'))
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 });
 
 test('demo reset restores the seeded dataset without rebuilding the schema', function () {
@@ -244,14 +255,32 @@ test('demo reset restores the seeded dataset without rebuilding the schema', fun
 
     expect(User::count())->toBe(4);
 
-    $this->get(route('demo.login', ['persona' => 'admin', 'to' => '/admin/dashboard']));
+    $this->post(route('demo.login', ['persona' => 'admin', 'to' => '/admin/dashboard']));
 
     $this->post(route('demo.reset'))
-        ->assertRedirect(route('demo.login', ['persona' => 'admin', 'to' => '/admin/dashboard']));
+        ->assertRedirect(route('admin.dashboard'))
+        ->assertSessionHas('info', 'Data demo berhasil direset ke kondisi awal.');
+
+    // Admin hasil seed memakai UUID baru; sesi harus ikut diperbarui, bukan
+    // menyisakan login ke baris user yang sudah terhapus.
+    $this->assertAuthenticatedAs(
+        User::query()->where('email', config('demo.personas.admin'))->firstOrFail()
+    );
+
+    $this->get(route('admin.dashboard'))->assertOk();
 
     expect(User::count())->toBe(3)
         ->and(Product::count())->toBe(14)
         ->and(Conversation::count())->toBe(3);
+});
+
+test('demo reset command refuses to run in production', function () {
+    config(['demo.enabled' => true]);
+    $this->app->detectEnvironment(fn () => 'production');
+
+    $this->artisan('demo:reset', ['--force' => true])
+        ->expectsOutputToContain('produksi')
+        ->assertFailed();
 });
 
 test('demo reset command refuses to run outside demo mode', function () {

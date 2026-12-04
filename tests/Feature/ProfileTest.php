@@ -52,6 +52,18 @@ test('user can view profile edit form', function () {
     $response->assertSee('Lokasi / Kampus / Domisili');
 });
 
+test('profile edit page includes the avatar cropper dialog', function () {
+    $response = $this->get(route('profile.edit'));
+
+    $response->assertStatus(200);
+    $response->assertSee('data-avatar-cropper', false);
+    $response->assertSee('Gunakan Foto');
+    $response->assertSee('data-crop-stage', false);
+    $response->assertSee('data-crop-frame', false);
+    $response->assertSee('Seluruh foto ditampilkan');
+    $response->assertSee('lg:sticky lg:top-24', false);
+});
+
 test('user can update profile information', function () {
     $response = $this->put(route('profile.update'), [
         'name' => 'Midou Updated',

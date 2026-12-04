@@ -86,7 +86,7 @@ test('public seller profile only shows products with status dijual', function ()
 test('banned seller profile is not accessible', function () {
     $this->seller->forceFill(['is_banned' => true])->save();
 
-    $this->get($this->seller->profileUrl())->assertNotFound();
+    $this->get($this->seller->profileUrl())->assertRedirect(route('home'))->assertSessionHas('error');
 });
 
 test('opening own seller profile redirects to the private profile', function () {
@@ -96,9 +96,9 @@ test('opening own seller profile redirects to the private profile', function () 
 });
 
 test('unknown seller is not found and numeric ids no longer resolve', function () {
-    $this->get(route('sellers.show', 'username-tidak-ada'))->assertNotFound();
+    $this->get(route('sellers.show', 'username-tidak-ada'))->assertRedirect(route('home'))->assertSessionHas('error');
 
-    $this->get(route('sellers.show', '11'))->assertNotFound();
+    $this->get(route('sellers.show', '11'))->assertRedirect(route('home'))->assertSessionHas('error');
 
     $this->get($this->seller->profileUrl())
         ->assertOk()
@@ -166,12 +166,30 @@ test('chat cannot be started for suspended products or banned sellers', function
 
     $this->actingAs($this->viewer)
         ->post(route('chat.store'), ['product_id' => $suspended->id])
-        ->assertNotFound();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
 
     $bannedSeller = User::factory()->banned()->create();
     $product = Product::factory()->create(['user_id' => $bannedSeller->id]);
 
     $this->actingAs($this->viewer)
         ->post(route('chat.store'), ['product_id' => $product->id])
-        ->assertNotFound();
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('error');
+});
+
+test('public seller profile hides the email-derived handle and contact data', function () {
+    $seller = User::factory()->create([
+        'name' => 'Penjual Tanpa Username',
+        'username' => null,
+        'email' => 'rahasia.penjual@student.unsika.ac.id',
+        'phone' => '081299998888',
+    ]);
+
+    $this->get(route('sellers.show', ['seller' => $seller->id]))
+        ->assertOk()
+        ->assertSee('Penjual Tanpa Username')
+        ->assertDontSee('rahasia_penjual', false)
+        ->assertDontSee('rahasia.penjual', false)
+        ->assertDontSee('081299998888');
 });

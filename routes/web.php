@@ -23,7 +23,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Otentikasi Firebase Google
 Route::post('/auth/firebase', [FirebaseAuthController::class, 'login'])
-    ->middleware('throttle:10,1')
+    ->middleware('throttle:auth')
     ->name('auth.firebase');
 
 Route::post('/logout', [FirebaseAuthController::class, 'logout'])
@@ -32,14 +32,14 @@ Route::post('/logout', [FirebaseAuthController::class, 'logout'])
 
 // Mode demo penilaian: login persona juri. Rute ini hanya hidup saat
 // DEMO_MODE=true dan sengaja berada di luar grup auth.
-Route::get('/demo/masuk/{persona}', [DemoLoginController::class, 'login'])
-    ->middleware('throttle:30,1')
+Route::post('/demo/masuk/{persona}', [DemoLoginController::class, 'login'])
+    ->middleware('throttle:demo-login')
     ->name('demo.login');
 
 // Reset data demo: hanya persona admin yang lolos (dicek di controller),
 // CSRF tetap aktif karena rute ini berada di grup middleware web.
 Route::post('/demo/reset', DemoResetController::class)
-    ->middleware('throttle:6,1')
+    ->middleware('throttle:demo-reset')
     ->name('demo.reset');
 
 // Jual Produk (wajib login) — rute statis, harus sebelum wildcard /products/{id}
@@ -81,9 +81,11 @@ Route::middleware(['auth', 'banned'])->group(function () {
 
 // Profil publik penjual lain (dibuka dari detail produk, kartu produk, dan header chat).
 // Sengaja di luar middleware auth agar tamu yang melihat detail produk tetap bisa membukanya.
-Route::get('/penjual/{seller}', [ProfileController::class, 'show'])->name('sellers.show');
+Route::get('/penjual/{seller}', [ProfileController::class, 'show'])
+    ->middleware('throttle:public-browse')
+    ->name('sellers.show');
 
-// Admin (wajib login + allowlist email admin)
+// Admin (wajib login + role admin)
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'banned', 'admin'])
@@ -94,6 +96,7 @@ Route::prefix('admin')
 
         // Detail & tindak lanjut laporan.
         Route::get('/reports/{report}', [AdminReportController::class, 'show'])->name('reports.show');
+        Route::get('/reports/{report}/bukti', [AdminReportController::class, 'bukti'])->name('reports.bukti');
         Route::patch('/reports/{report}/moderate', [AdminReportController::class, 'moderate'])->name('reports.moderate');
 
         // Kategori (index dialihkan ke tab kategori di dashboard).
@@ -109,7 +112,7 @@ Route::prefix('admin')
     });
 
 // Chat (wajib login)
-Route::middleware(['auth', 'banned'])->group(function () {
+Route::middleware(['auth', 'banned', 'throttle:chat'])->group(function () {
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::post('/chat', [ChatController::class, 'start'])->name('chat.store');
 
@@ -144,14 +147,14 @@ Route::middleware(['auth', 'banned'])->group(function () {
 });
 
 // Riwayat Transaksi (wajib login)
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'banned'])->group(function () {
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
 });
 
 // Lokasi hasil deteksi browser [ALDI]
 Route::post('/location', [LocationController::class, 'store'])
-    ->middleware(['auth', 'banned', 'throttle:30,1'])
+    ->middleware(['auth', 'banned', 'throttle:location'])
     ->name('location.store');
 
 // Notifikasi [ALDI]
@@ -171,4 +174,5 @@ Route::get('/produk/{slug}', [ProductDetailController::class, 'show'])->name('pr
 Route::get('/products/{slug}', [ProductDetailController::class, 'legacy'])->name('products.legacy');
 
 Route::get('/api/search/suggestions', [ProductController::class, 'suggestions'])
+    ->middleware('throttle:search')
     ->name('api.search.suggestions');

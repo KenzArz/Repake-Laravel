@@ -65,3 +65,11 @@ test('home lists categories in the configured display order', function () {
 
     expect($posisi)->toBe($sorted);
 });
+
+test('home survives a partial user_location session', function () {
+    // Session lama hanya menyimpan kota tanpa lat/lng. Beranda tidak boleh
+    // melempar "Undefined array key lat" saat menghitung produk terdekat.
+    $this->withSession(['user_location' => ['kota' => 'Tanah Abang']])
+        ->get(route('home'))
+        ->assertOk();
+});

@@ -8,15 +8,15 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Http\JsonResponse;
 
 class ProfileController extends Controller
 {
@@ -106,7 +106,7 @@ class ProfileController extends Controller
     public function edit(): View
     {
         return view('profile.edit', [
-            'profile' => $this->profileData(Auth::user()),
+            'profile' => $this->ownerProfileData(Auth::user()),
         ]);
     }
 
@@ -127,6 +127,8 @@ class ProfileController extends Controller
             ? ltrim(trim((string) $validated['username']), '@')
             : null;
 
+        $previousKota = $user->kota;
+
         $user->phone = ! empty($validated['phone']) ? trim($validated['phone']) : null;
         $user->kota = ! empty($validated['kota']) ? trim($validated['kota']) : null;
         $user->bio = ! empty($validated['bio']) ? trim($validated['bio']) : null;
@@ -145,6 +147,12 @@ class ProfileController extends Controller
 
         /** @var User $user */
         $user->save();
+
+        // Kota profil berubah lewat form manual: buang lokasi cepat yang lama
+        // agar navbar tidak menampilkan kota yang sudah tidak berlaku.
+        if ($previousKota !== $user->kota && session()->has('user_location')) {
+            session()->forget('user_location');
+        }
 
         session()->put('user_profile', [
             'name' => $user->name,
@@ -165,6 +173,8 @@ class ProfileController extends Controller
     {
         $validated = $request->validate([
             'kota' => ['required', 'string', 'max:100'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
 
         $user = $request->user();
@@ -174,7 +184,14 @@ class ProfileController extends Controller
         $user->save();
 
         session()->put('user_profile.kota', $kota);
-        session()->put('user_location.kota', $kota);
+
+        // Selalu tulis array lengkap. Menulis 'user_location.kota' saja
+        // menghasilkan session tanpa lat/lng yang membuat beranda error.
+        session()->put('user_location', [
+            'kota' => $kota,
+            'lat' => isset($validated['lat']) ? (float) $validated['lat'] : null,
+            'lng' => isset($validated['lng']) ? (float) $validated['lng'] : null,
+        ]);
 
         return response()->json([
             'kota' => $kota,
@@ -226,7 +243,7 @@ class ProfileController extends Controller
             return $file->store('avatars', 'public');
         }
 
-        $path = 'avatars/' . Str::uuid() . '.webp';
+        $path = 'avatars/'.Str::uuid().'.webp';
         Storage::disk('public')->put($path, $webpContent);
 
         return $path;
@@ -272,13 +289,14 @@ class ProfileController extends Controller
         $allReviews = $this->reviewsFor($user);
 
         // Statistik profile dihitung dari seluruh ulasan nyata, bukan hasil filter.
-        $profile = $this->profileData($user);
-        $profile['rating'] = round((float) ($allReviews->avg(fn(array $review): int => $review['rating']) ?? 0), 1);
+        // Profil publik tidak boleh membawa email, telepon, atau handle turunan email.
+        $profile = $isOwner ? $this->ownerProfileData($user) : $this->publicProfileData($user);
+        $profile['rating'] = round((float) ($allReviews->avg(fn (array $review): int => $review['rating']) ?? 0), 1);
         $profile['reviews_count'] = $allReviews->count();
         $profile['sold_count'] = $this->soldCount($user);
 
         $filteredReviews = $reviewRating !== 'semua'
-            ? $allReviews->filter(fn(array $review): bool => (int) $review['rating'] === (int) $reviewRating)
+            ? $allReviews->filter(fn (array $review): bool => (int) $review['rating'] === (int) $reviewRating)
             : $allReviews;
 
         $reviews = match ($reviewSort) {
@@ -309,6 +327,7 @@ class ProfileController extends Controller
             'profileUrl' => $isOwner ? route('profile.catalog') : $user->profileUrl(),
         ];
     }
+
     /**
      * Order yang memungkinkan pengunjung (sebagai penjual) mengulas pemilik
      * profil (sebagai pembeli). Hanya relevan pada tab ulasan profil orang lain.
@@ -356,7 +375,7 @@ class ProfileController extends Controller
             // penjual yang dibanned tidak ditampilkan agar tidak menuju 404.
             $query = Product::with(['primaryImage', 'user'])
                 ->dijual()
-                ->whereHas('favorites', fn($query) => $query->where('user_id', $user->id));
+                ->whereHas('favorites', fn ($query) => $query->where('user_id', $user->id));
 
             return $this->applySort($query, $sort)->get();
         }
@@ -409,7 +428,7 @@ class ProfileController extends Controller
     {
         return Product::query()
             ->where('user_id', $user->id)
-            ->when(! $isOwner, fn($query) => $query->where('status', Product::STATUS_DIJUAL))
+            ->when(! $isOwner, fn ($query) => $query->where('status', Product::STATUS_DIJUAL))
             ->count();
     }
 
@@ -420,7 +439,7 @@ class ProfileController extends Controller
     {
         return Product::query()
             ->dijual()
-            ->whereHas('favorites', fn($query) => $query->where('user_id', $user->id))
+            ->whereHas('favorites', fn ($query) => $query->where('user_id', $user->id))
             ->count();
     }
 
@@ -449,35 +468,54 @@ class ProfileController extends Controller
             ->where('reviewee_id', $user->id)
             ->latest()
             ->get()
-            ->map(fn(Review $review): array => [
+            ->map(fn (Review $review): array => [
                 'id' => $review->id,
                 'reviewer_id' => $review->reviewer_id,
                 'is_mine' => (string) $review->reviewer_id === (string) Auth::id(),
                 'reviewer_name' => $review->reviewer?->name ?? 'Pengguna',
                 'reviewer_avatar' => $review->reviewer?->avatar_url ?? asset('images/default-avatar.png'),
                 'reviewer_url' => $review->reviewer?->profileUrl(),
-                'time_ago' => $review->created_at?->locale('id')->diffForHumans(['syntax' => CarbonInterface::DIFF_ABSOLUTE]) . ' lalu',
+                'time_ago' => $review->created_at?->locale('id')->diffForHumans(['syntax' => CarbonInterface::DIFF_ABSOLUTE]).' lalu',
                 'rating' => $review->rating,
                 'comment' => $review->komentar ?? '',
                 'has_product' => $review->product !== null,
                 'product_title' => $review->product?->judul ?? '',
-                'product_price' => 'Rp ' . number_format($review->product?->harga ?? 0, 0, ',', '.'),
+                'product_price' => 'Rp '.number_format($review->product?->harga ?? 0, 0, ',', '.'),
                 'product_image' => $review->product?->gambar ?? 'images/default-avatar.png',
             ]);
     }
 
     /**
-     * Data profil dari user yang diberikan (bukan hanya user yang login).
+     * Data profil untuk pemilik akun. Hanya dipakai halaman profil sendiri
+     * dan formulir edit, jadi email serta nomor telepon boleh ikut.
      *
      * @return array<string, mixed>
      */
-    private function profileData(User $user): array
+    private function ownerProfileData(User $user): array
     {
         return [
             'name' => $user->name,
             'username' => $user->username ?: str($user->email)->before('@')->replace('.', '_')->toString(),
             'email' => $user->email,
             'phone' => $user->phone,
+            'kota' => $user->kota,
+            'bio' => $user->bio,
+            'avatar' => $user->avatar,
+            'avatar_url' => $user->avatar_url,
+        ];
+    }
+
+    /**
+     * Data profil untuk pengunjung lain. Email, nomor telepon, dan handle
+     * turunan email sengaja tidak disertakan karena halaman ini publik.
+     *
+     * @return array<string, mixed>
+     */
+    private function publicProfileData(User $user): array
+    {
+        return [
+            'name' => $user->name,
+            'username' => $user->username,
             'kota' => $user->kota,
             'bio' => $user->bio,
             'avatar' => $user->avatar,

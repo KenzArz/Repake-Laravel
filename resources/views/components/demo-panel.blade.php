@@ -77,27 +77,31 @@
                                 $aktif = $personaAktif === config("demo.personas.{$persona}");
                             @endphp
 
-                            <a href="{{ route('demo.login', ['persona' => $persona, 'to' => $tujuan]) }}"
-                                class="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition
-                                    {{ $aktif ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50' }}">
-                                <span class="min-w-0">
-                                    <span class="block truncate text-sm font-bold">{{ $meta['nama'] }}</span>
-                                    <span class="block truncate text-[10px] {{ $aktif ? 'text-neutral-300' : 'text-neutral-500' }}">
-                                        {{ $meta['keterangan'] }}
+                            <form method="POST" action="{{ route('demo.login', ['persona' => $persona]) }}">
+                                @csrf
+                                <input type="hidden" name="to" value="{{ $tujuan }}">
+                                <button type="submit"
+                                    class="flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition
+                                        {{ $aktif ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50' }}">
+                                    <span class="min-w-0">
+                                        <span class="block truncate text-sm font-bold">{{ $meta['nama'] }}</span>
+                                        <span class="block truncate text-[10px] {{ $aktif ? 'text-neutral-300' : 'text-neutral-500' }}">
+                                            {{ $meta['keterangan'] }}
+                                        </span>
                                     </span>
-                                </span>
-                                @if ($aktif)
-                                    <span class="shrink-0 rounded-full bg-lime-300 px-2 py-0.5 text-[9px] font-bold text-neutral-900">
-                                        Aktif
-                                    </span>
-                                @else
-                                    <svg viewBox="0 0 24 24"
-                                        class="size-4 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
-                                        aria-hidden="true">
-                                        <polyline points="9 18 15 12 9 6" />
-                                    </svg>
-                                @endif
-                            </a>
+                                    @if ($aktif)
+                                        <span class="shrink-0 rounded-full bg-lime-300 px-2 py-0.5 text-[9px] font-bold text-neutral-900">
+                                            Aktif
+                                        </span>
+                                    @else
+                                        <svg viewBox="0 0 24 24"
+                                            class="size-4 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"
+                                            aria-hidden="true">
+                                            <polyline points="9 18 15 12 9 6" />
+                                        </svg>
+                                    @endif
+                                </button>
+                            </form>
                         @endforeach
                     </div>
 
