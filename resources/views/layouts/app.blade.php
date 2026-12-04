@@ -42,15 +42,6 @@
         <span data-location-detect data-location-url="{{ route('location.store') }}" hidden></span>
     @endif
 
-    @if (session('info'))
-        <div class="mx-auto mt-3 max-w-6xl px-4 sm:px-6">
-            <div class="rounded-xl border border-lime-300 bg-lime-50 p-3 text-xs font-semibold text-neutral-800"
-                role="status">
-                {{ session('info') }}
-            </div>
-        </div>
-    @endif
-
     <div class="@hasSection('app-shell') flex min-h-0 flex-1 flex-col @else min-h-[calc(100vh-200px)] @endif">
         <main class="@hasSection('app-shell') flex min-h-0 flex-1 flex-col @endif">
             @yield('content')

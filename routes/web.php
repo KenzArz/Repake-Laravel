@@ -145,7 +145,7 @@ Route::middleware(['auth', 'banned'])->group(function () {
 });
 
 // Riwayat Transaksi (wajib login)
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'banned'])->group(function () {
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
 });

@@ -9,27 +9,6 @@
     {{-- Hidden tag untuk kepatuhan test 'Detail Produk' --}}
     <span class="sr-only">Detail Produk</span>
 
-    {{-- Flash message laporan sukses --}}
-    @if (session('report_success'))
-        <div
-            class="mb-5 flex items-center justify-between rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-semibold text-amber-900">
-            <div class="flex items-center gap-2">
-                <svg viewBox="0 0 24 24" class="size-4 fill-current text-amber-600">
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="m9 12 2 2 4-4" class="fill-none stroke-white stroke-2" />
-                </svg>
-                <span>{{ session('report_success') }}</span>
-            </div>
-            <button type="button" onclick="this.parentElement.remove()"
-                class="grid size-6 place-items-center rounded text-amber-700 hover:bg-amber-100 hover:text-amber-900"
-                aria-label="Tutup">
-                <svg viewBox="0 0 24 24" class="size-3.5 fill-none stroke-current stroke-2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 6 6 18M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
-    @endif
-
     @php
         // Galeri dari gambar produk yang sesungguhnya (database)
         $gallery = $product->images
@@ -143,21 +122,21 @@
                         <div
                             class="size-9 shrink-0 overflow-hidden rounded-full border border-neutral-300 bg-neutral-200 transition group-hover:ring-2 group-hover:ring-lime-400">
                             <img src="{{ $seller?->avatar_url ?? $product->penjual_avatar }}"
-                                alt="{{ $product->penjual ?? 'Midou_kun' }}" referrerpolicy="no-referrer"
+                                alt="{{ $product->penjual }}" referrerpolicy="no-referrer"
                                 class="size-full object-cover"
                                 onerror="this.onerror=null; this.src='{{ asset('images/default-avatar.png') }}';">
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
                                 <h2 class="text-sm font-bold text-neutral-900 group-hover:underline">
-                                    {{ $product->penjual ?? 'Midou_kun' }}
+                                    {{ $product->penjual }}
                                 </h2>
                                 <span class="inline-flex items-center gap-1 text-xs font-bold text-neutral-900">
                                     <svg viewBox="0 0 24 24" class="size-3.5 fill-amber-500 text-amber-500">
                                         <path
                                             d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                                     </svg>
-                                    <span>{{ number_format($seller->rating ?? 4.5, 1) }}</span>
+                                    <span>{{ $seller->reviews_count > 0 ? number_format((float) $seller->rating, 1) : '—' }}</span>
                                 </span>
                             </div>
                             <p class="text-[11px] text-neutral-500">{{ $product->kota }} · {{ $seller->online_status }}
@@ -426,7 +405,7 @@
             <h2 class="text-lg font-bold text-neutral-900 sm:text-xl">Ulasan Produk</h2>
             <span class="text-xs text-neutral-500">
                 {{ $productReviews->count() }} ulasan · Rating penjual
-                <span class="font-bold text-neutral-900">{{ number_format($seller->rating, 1) }}</span>
+                <span class="font-bold text-neutral-900">{{ $seller->reviews_count > 0 ? number_format((float) $seller->rating, 1) : '—' }}</span>
             </span>
         </div>
 

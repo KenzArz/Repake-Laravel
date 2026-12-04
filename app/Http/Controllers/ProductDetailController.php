@@ -185,6 +185,6 @@ class ProductDetailController extends Controller
             'status' => Report::STATUS_PENDING,
         ]);
 
-        return back()->with('report_success', 'Laporan Anda berhasil dikirim. Tim RePake akan segera meninjau barang ini.');
+        return back()->with('success', 'Laporan Anda berhasil dikirim. Tim RePake akan segera meninjau barang ini.');
     }
 }

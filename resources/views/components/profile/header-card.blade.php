@@ -19,7 +19,7 @@
 
             <div class="min-w-0 flex-1">
                 <h1
-                    class="text-lg sm:text-xl md:text-2xl font-black tracking-tight text-neutral-900 wrap-break-wordbreak-words leading-snug">
+                    class="text-lg sm:text-xl md:text-2xl font-black tracking-tight text-neutral-900 wrap-break-word leading-snug">
                     {{ $profile['name'] }}
                 </h1>
 
@@ -77,13 +77,17 @@
             class="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end justify-between gap-3.5 sm:gap-4 border-t border-neutral-100 pt-3.5 md:border-t-0 md:pt-0 shrink-0">
             <div class="flex items-center justify-between md:justify-end gap-4">
                 <div class="text-left md:text-right">
+                    @php
+                        $rating = $profile['rating'] ?? null;
+                        $reviewsCount = (int) ($profile['reviews_count'] ?? 0);
+                        $soldCount = (int) ($profile['sold_count'] ?? 0);
+                    @endphp
                     <a href="{{ $ulasanUrl }}" class="group block">
                         <p
                             class="flex flex-wrap items-center gap-1 text-xs sm:text-sm font-bold text-neutral-900 group-hover:text-lime-700 transition">
                             <span class="text-amber-500">★</span>
-                            <span>{{ number_format($profile['rating'] ?? 4.5, 1) }}
-                                ({{ $profile['reviews_count'] ?? 67 }} ulasan) · {{ $profile['sold_count'] ?? 10 }}
-                                Terjual</span>
+                            <span>{{ $rating !== null ? number_format((float) $rating, 1) : '—' }}
+                                ({{ $reviewsCount }} ulasan)@if ($soldCount > 0) · {{ $soldCount }} Terjual @endif</span>
                         </p>
                         <p class="text-[11px] text-neutral-500 group-hover:underline">Rating &amp; Ulasan</p>
                     </a>

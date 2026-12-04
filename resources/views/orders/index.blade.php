@@ -24,20 +24,6 @@
         </div>
 
         {{-- Flash Message --}}
-        @if (session('success'))
-            <div
-                class="mb-5 flex items-center justify-between rounded-xl border border-lime-300 bg-lime-50 p-3.5 text-xs font-semibold text-lime-900">
-                <div class="flex items-center gap-2">
-                    <svg viewBox="0 0 24 24" class="size-4 fill-current text-lime-700">
-                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                    </svg>
-                    <span>{{ session('success') }}</span>
-                </div>
-                <button type="button" onclick="this.parentElement.remove()"
-                    class="text-lime-700 hover:text-lime-900 cursor-pointer">✕</button>
-            </div>
-        @endif
-
         <div class="flex flex-col gap-4">
             {{-- Tingkat 1: Tab Peran (Pembelian vs Penjualan) --}}
             <div class="border-b border-neutral-200">

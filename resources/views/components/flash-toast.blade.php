@@ -1,35 +1,84 @@
 @php
-    $type = session()->has('success') ? 'success' : (session()->has('error') ? 'error' : null);
-    $message = session('success') ?? session('error');
+    $types = ['success', 'error', 'info', 'warning'];
+    $type = null;
+    $message = null;
+
+    foreach ($types as $candidate) {
+        if (session()->has($candidate)) {
+            $type = $candidate;
+            $message = session($candidate);
+            break;
+        }
+    }
+
+    // Kompatibilitas: kode lama memakai 'status' untuk pesan sukses.
+    if ($type === null && session()->has('status')) {
+        $type = 'success';
+        $message = session('status');
+    }
+
+    $styles = [
+        'success' => [
+            'border' => 'border-emerald-200',
+            'icon' => 'bg-emerald-50 text-emerald-600 ring-emerald-50/70',
+            'bar' => 'bg-emerald-500',
+            'title' => 'Berhasil',
+        ],
+        'error' => [
+            'border' => 'border-red-200',
+            'icon' => 'bg-red-50 text-red-600 ring-red-50/70',
+            'bar' => 'bg-red-500',
+            'title' => 'Terjadi Kesalahan',
+        ],
+        'info' => [
+            'border' => 'border-sky-200',
+            'icon' => 'bg-sky-50 text-sky-600 ring-sky-50/70',
+            'bar' => 'bg-sky-500',
+            'title' => 'Informasi',
+        ],
+        'warning' => [
+            'border' => 'border-amber-200',
+            'icon' => 'bg-amber-50 text-amber-600 ring-amber-50/70',
+            'bar' => 'bg-amber-500',
+            'title' => 'Perhatian',
+        ],
+    ];
 @endphp
 
 @if ($type && $message)
+    @php($style = $styles[$type])
     <div id="flash-toast" role="status" aria-live="polite"
         class="fixed inset-x-4 top-5 z-50 mx-auto max-w-md -translate-y-3 opacity-0 transition-all duration-300 ease-out sm:inset-x-auto sm:right-6 sm:w-full">
         <div
-            class="relative overflow-hidden rounded-2xl border {{ $type === 'success' ? 'border-emerald-200' : 'border-red-200' }} bg-white p-4 shadow-2xl ring-1 ring-black/5">
+            class="relative overflow-hidden rounded-2xl border {{ $style['border'] }} bg-white p-4 shadow-2xl ring-1 ring-black/5">
             <div class="flex items-start gap-3.5">
-                @if ($type === 'success')
-                    <div
-                        class="grid size-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600 ring-4 ring-emerald-50/70">
-                        <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5" />
-                        </svg>
-                    </div>
-                @else
-                    <div
-                        class="grid size-10 shrink-0 place-items-center rounded-full bg-red-50 text-red-600 ring-4 ring-red-50/70">
-                        <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
-                        </svg>
-                    </div>
-                @endif
+                <div class="grid size-10 shrink-0 place-items-center rounded-full {{ $style['icon'] }} ring-4">
+                    <svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current stroke-2.5" aria-hidden="true">
+                        @switch($type)
+                            @case('success')
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5" />
+                            @break
+
+                            @case('info')
+                                <circle cx="12" cy="12" r="10" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-4M12 8h.01" />
+                            @break
+
+                            @case('warning')
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4M12 17h.01" />
+                            @break
+
+                            @default
+                                <circle cx="12" cy="12" r="10" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4M12 16h.01" />
+                        @endswitch
+                    </svg>
+                </div>
 
                 <div class="min-w-0 flex-1 pt-0.5">
-                    <p class="text-sm font-bold text-neutral-900">
-                        {{ $type === 'success' ? 'Berhasil' : 'Terjadi Kesalahan' }}
-                    </p>
+                    <p class="text-sm font-bold text-neutral-900">{{ $style['title'] }}</p>
                     <p class="mt-0.5 text-sm leading-relaxed text-neutral-600">
                         {{ $message }}
                     </p>
@@ -47,7 +96,7 @@
             {{-- Indikator waktu tutup otomatis --}}
             <div class="absolute inset-x-0 bottom-0 h-1 bg-neutral-100">
                 <div id="flash-toast-progress"
-                    class="h-full w-full origin-left {{ $type === 'success' ? 'bg-emerald-500' : 'bg-red-500' }} transition-transform ease-linear"
+                    class="h-full w-full origin-left {{ $style['bar'] }} transition-transform ease-linear"
                     style="transition-duration: 4500ms;"></div>
             </div>
         </div>

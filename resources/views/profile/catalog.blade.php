@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ($profile['name'] ?? 'Midou Wijaya') . ' - Detail User | RePake')
+@section('title', ($profile['name'] ?? 'Profil') . ' - Detail User | RePake')
 @section('canonical', $profileUrl ?? route('profile.catalog'))
 
 @section('content')
@@ -14,17 +14,6 @@
     @endphp
 
     <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        {{-- Flash Message Sukses --}}
-        @if (session('success'))
-            <div class="mb-5 flex items-center justify-between rounded-xl bg-lime-50 border border-lime-300 p-3.5 text-xs font-semibold text-lime-900">
-                <div class="flex items-center gap-2">
-                    <svg viewBox="0 0 24 24" class="size-4 fill-current text-lime-700"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                    <span>{{ session('success') }}</span>
-                </div>
-                <button type="button" onclick="this.parentElement.remove()" class="text-lime-700 hover:text-lime-900">✕</button>
-            </div>
-        @endif
-
         {{-- Kartu Profil --}}
         <x-profile.header-card
             :profile="$profile"
