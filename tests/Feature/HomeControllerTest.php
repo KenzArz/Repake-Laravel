@@ -73,3 +73,16 @@ test('home survives a partial user_location session', function () {
         ->get(route('home'))
         ->assertOk();
 });
+
+test('home nearby matches products from a comma separated location label', function () {
+    $seller = User::factory()->create();
+    $product = Product::factory()->create([
+        'user_id' => $seller->id,
+        'judul' => 'Produk Cikampek',
+        'kota' => 'Cikampek',
+    ]);
+
+    $response = $this->get(route('home', ['kota' => 'Cikampek, Karawang']))->assertOk();
+
+    expect($response->viewData('nearby')->pluck('id'))->toContain($product->id);
+});

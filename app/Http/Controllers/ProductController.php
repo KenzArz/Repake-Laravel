@@ -7,14 +7,13 @@ use App\Models\Category;
 use App\Models\CodArea;
 use App\Models\Product;
 use App\Services\ProductImageStorage;
+use App\Services\ProductLocationService;
 use App\Services\ProductPublisher;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -22,52 +21,10 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    /**
-     * Koordinat referensi & alias kelurahan/kecamatan untuk lokasi populer.
-     *
-     * @var array<string, array{lat: float, lng: float, keywords: array<int, string>}>
-     */
-    private const LOCATION_PRESETS = [
-        'kampus 1 unsika' => [
-            'lat' => -6.3236,
-            'lng' => 107.3065,
-            'keywords' => ['unsika', 'telukjambe', 'sukaharja', 'ronggowaluyo', 'karawang'],
-        ],
-        'kampus 2 unsika' => [
-            'lat' => -6.3298,
-            'lng' => 107.3112,
-            'keywords' => ['unsika', 'telukjambe', 'puseurjaya', 'sukaharja', 'karawang'],
-        ],
-        'galuh mas' => [
-            'lat' => -6.3269,
-            'lng' => 107.2896,
-            'keywords' => ['galuh mas', 'sukaharja', 'telukjambe', 'karawang'],
-        ],
-        'telukjambe' => [
-            'lat' => -6.3250,
-            'lng' => 107.3010,
-            'keywords' => ['telukjambe', 'sukaharja', 'puseurjaya', 'sirnabaya', 'karawang'],
-        ],
-        'klari' => [
-            'lat' => -6.3489,
-            'lng' => 107.3514,
-            'keywords' => ['klari', 'kosambi', 'gintungkerta', 'karawang'],
-        ],
-        'karawang' => [
-            'lat' => -6.3023,
-            'lng' => 107.2952,
-            'keywords' => ['karawang', 'adiarsa', 'nagasari', 'tanjungpura', 'telukjambe'],
-        ],
-        'bekasi' => [
-            'lat' => -6.2383,
-            'lng' => 106.9756,
-            'keywords' => ['bekasi', 'tambun', 'cikarang'],
-        ],
-    ];
-
     public function __construct(
         private readonly ProductImageStorage $images,
         private readonly ProductPublisher $publisher,
+        private readonly ProductLocationService $location,
     ) {}
 
     /**
@@ -138,15 +95,19 @@ class ProductController extends Controller
 
         // Titik acuan jarak: prioritaskan filter aktif -> kota profil user -> default Kampus 1 Unsika
         $referenceLocation = $userLocation;
-        if ($referenceLocation['kota'] === null && $referenceLocation['lat'] === null && $sort === 'terdekat') {
+        if (($referenceLocation['kota'] ?? null) === null && ($referenceLocation['lat'] ?? null) === null && $sort === 'terdekat') {
             $profileCity = trim((string) ($request->user()?->kota ?? session('user_profile.kota', '')));
             $referenceLocation = ($profileCity !== '' && ! in_array(mb_strtolower($profileCity), ['pilih lokasimu', 'semua lokasi'], true))
                 ? ['kota' => $profileCity, 'lat' => null, 'lng' => null]
                 : ['kota' => 'Kampus 1 Unsika', 'lat' => -6.3236, 'lng' => 107.3065];
         }
 
-        $locationTarget = ($referenceLocation['kota'] !== null || $referenceLocation['lat'] !== null)
-            ? $this->resolveLocationTarget($referenceLocation)
+        $locationTarget = (($referenceLocation['kota'] ?? null) !== null || ($referenceLocation['lat'] ?? null) !== null)
+            ? $this->location->resolveTarget(
+                $referenceLocation['kota'] ?? null,
+                $referenceLocation['lat'] ?? null,
+                $referenceLocation['lng'] ?? null,
+            )
             : ['lat' => null, 'lng' => null, 'keywords' => []];
 
         $targetLat = $locationTarget['lat'];
@@ -173,7 +134,7 @@ class ProductController extends Controller
 
             $all = $query->latest()->get()->map(function (Product $product) use ($targetLat, $targetLng): Product {
                 $product->distance_km = ($targetLat !== null && $targetLng !== null)
-                    ? $this->calculateDistanceKm($product, $targetLat, $targetLng)
+                    ? $this->location->distanceKm($product, $targetLat, $targetLng)
                     : null;
 
                 return $product;
@@ -182,7 +143,7 @@ class ProductController extends Controller
             // Saring hasil HANYA jika filter lokasi eksplisit aktif (bukan sekadar sort=terdekat)
             if ($activeKota !== '' || $radiusKm !== null) {
                 $all = $all->filter(function (Product $p) use ($locationKeywords, $maxRadius): bool {
-                    $keywordMatch = $this->matchesLocationKeywords($p, $locationKeywords);
+                    $keywordMatch = $this->location->matchesKeywords($p, $locationKeywords);
                     $distanceMatch = $p->distance_km !== null && $p->distance_km <= $maxRadius;
 
                     return $keywordMatch || $distanceMatch;
@@ -194,13 +155,18 @@ class ProductController extends Controller
                 'termahal' => $all->sortByDesc('harga'),
                 'terdekat' => $all->sortBy(fn (Product $p): array => [
                     $p->distance_km ?? 9999.0,
-                    $this->matchesLocationKeywords($p, $locationKeywords) ? 0 : 1,
+                    $this->location->matchesKeywords($p, $locationKeywords) ? 0 : 1,
                     -($p->created_at?->timestamp ?? 0),
                 ]),
                 default => $all->sortByDesc('created_at'),
             };
 
-            $products = $this->paginateCollection($sorted->values(), 12, $request);
+            $products = $this->location->paginate(
+                $sorted->values(),
+                12,
+                max(1, (int) $request->query('page', 1)),
+                $request->url(),
+            );
         } else {
             match ($sort) {
                 'termurah' => $query->orderBy('harga', 'asc')->latest(),
@@ -272,133 +238,10 @@ class ProductController extends Controller
         }
 
         if (session()->has('user_location')) {
-            return $this->normalizeLocation(session('user_location'));
+            return $this->location->normalize(session('user_location'));
         }
 
         return ['kota' => null, 'lat' => null, 'lng' => null];
-    }
-
-    /**
-     * Pastikan session lokasi lama/parsial tetap punya kunci lengkap.
-     *
-     * @return array{kota: ?string, lat: ?float, lng: ?float}
-     */
-    private function normalizeLocation(mixed $location): array
-    {
-        $location = is_array($location) ? $location : [];
-
-        $kota = isset($location['kota']) ? trim((string) $location['kota']) : '';
-
-        return [
-            'kota' => $kota === '' ? null : $kota,
-            'lat' => isset($location['lat']) && is_numeric($location['lat']) ? (float) $location['lat'] : null,
-            'lng' => isset($location['lng']) && is_numeric($location['lng']) ? (float) $location['lng'] : null,
-        ];
-    }
-
-    /**
-     * @param  array{kota: ?string, lat: ?float, lng: ?float}  $location
-     * @return array{lat: ?float, lng: ?float, keywords: array<int, string>}
-     */
-    private function resolveLocationTarget(array $location): array
-    {
-        $city = (string) ($location['kota'] ?? '');
-        $normalized = mb_strtolower($city);
-        $keywords = $normalized !== '' ? [$normalized] : [];
-
-        if (preg_match('/\(([^)]+)\)/', $normalized, $matches)) {
-            $inside = trim($matches[1]);
-            if ($inside !== '') {
-                $keywords[] = $inside;
-            }
-        }
-
-        $withoutParens = trim((string) preg_replace('/\([^)]*\)/', '', $normalized));
-        if ($withoutParens !== '') {
-            $keywords[] = $withoutParens;
-        }
-
-        // Pecah jika label berformat "Kecamatan, Kabupaten/Kota" dari OpenStreetMap
-        foreach (explode(',', $withoutParens) as $part) {
-            $clean = trim(str_replace(['kabupaten ', 'kota '], '', trim($part)));
-            if ($clean !== '') {
-                $keywords[] = $clean;
-            }
-        }
-
-        $lat = $location['lat'] ?? null;
-        $lng = $location['lng'] ?? null;
-
-        foreach (self::LOCATION_PRESETS as $key => $preset) {
-            if (str_contains($normalized, $key) || in_array($withoutParens, $preset['keywords'], true)) {
-                $lat ??= $preset['lat'];
-                $lng ??= $preset['lng'];
-                $keywords = array_merge($keywords, $preset['keywords']);
-                break;
-            }
-        }
-
-        return [
-            'lat' => $lat,
-            'lng' => $lng,
-            'keywords' => array_values(array_unique(array_filter($keywords))),
-        ];
-    }
-
-    /**
-     * @param  array<int, string>  $keywords
-     */
-    private function matchesLocationKeywords(Product $product, array $keywords): bool
-    {
-        $codAreaNames = $product->codAreas->pluck('name')->implode(' ');
-        $haystack = mb_strtolower(trim("{$product->kota} {$product->patokan_lokasi} {$codAreaNames}"));
-
-        foreach ($keywords as $word) {
-            if ($word !== '' && str_contains($haystack, $word)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private function calculateDistanceKm(Product $product, float $targetLat, float $targetLng): ?float
-    {
-        $coords = data_get($product->codAreas->first(), 'boundary.coordinates', []);
-
-        if (! is_array($coords) || count($coords) < 2) {
-            return null;
-        }
-
-        $prodLng = (float) $coords[0];
-        $prodLat = (float) $coords[1];
-
-        if ($prodLat === 0.0 && $prodLng === 0.0) {
-            return null;
-        }
-
-        $earthRadiusKm = 6371.0;
-        $dLat = deg2rad($prodLat - $targetLat);
-        $dLng = deg2rad($prodLng - $targetLng);
-
-        $a = sin($dLat / 2) ** 2
-            + cos(deg2rad($targetLat)) * cos(deg2rad($prodLat)) * sin($dLng / 2) ** 2;
-
-        return round($earthRadiusKm * (2 * atan2(sqrt($a), sqrt(1 - $a))), 1);
-    }
-
-    private function paginateCollection(Collection $items, int $perPage, Request $request): LengthAwarePaginator
-    {
-        $page = max(1, (int) $request->query('page', 1));
-        $sliced = $items->slice(($page - 1) * $perPage, $perPage)->values();
-
-        return (new LengthAwarePaginator(
-            $sliced,
-            $items->count(),
-            $perPage,
-            $page,
-            ['path' => $request->url()]
-        ))->withQueryString();
     }
 
     public function create(): View
