@@ -7,28 +7,33 @@ use Illuminate\Database\Seeder;
 
 class BannerSeeder extends Seeder
 {
+    /**
+     * Tiga banner promo yang tampil di beranda instance produksi
+     * (https://repake.dpdns.org). Urutannya sama dengan carousel live:
+     * promo utama, keyboard, lalu earbuds.
+     */
     public function run(): void
     {
         $banners = [
             [
                 'sort_order' => 1,
-                'title' => 'Preloved Kampus Berkualitas & Hemat',
-                'image_path' => 'images/repake-banner-notext.webp',
-                'alt_text' => 'Temukan barang bekas layak pakai di sekitar kampus dengan harga ramah mahasiswa.',
+                'title' => 'Promo RePake #1',
+                'image_path' => 'images/banners/repake-promo.webp',
+                'alt_text' => 'Jual dan beli barang bekas jadi lebih mudah bersama RePake.',
                 'is_active' => true,
             ],
             [
                 'sort_order' => 2,
-                'title' => 'COD Praktis di Titik Temu Favoritmu',
-                'image_path' => 'images/repake-banner-notext.webp',
-                'alt_text' => 'Pilih lokasi terdekat seperti Gerbang Kampus UNSIKA, Galuh Mas, atau Telukjambe.',
+                'title' => 'Promo RePake #2',
+                'image_path' => 'images/banners/keyboard.webp',
+                'alt_text' => 'Keyboard mekanik preloved pilihan di RePake.',
                 'is_active' => true,
             ],
             [
                 'sort_order' => 3,
-                'title' => 'Barang Nggak Terpakai? Ubah Jadi Cuan!',
-                'image_path' => 'images/repake-banner-notext.webp',
-                'alt_text' => 'Pasang iklan gratis dalam hitungan menit dan langsung terhubung dengan pembeli.',
+                'title' => 'Promo RePake #3',
+                'image_path' => 'images/banners/earbuds.webp',
+                'alt_text' => 'Earbuds preloved dengan harga ramah mahasiswa.',
                 'is_active' => true,
             ],
         ];
