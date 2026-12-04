@@ -6,6 +6,7 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\ProductLocationService;
+use App\Services\UserLocationResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -15,12 +16,13 @@ class HomeController extends Controller
 {
     public function __construct(
         private readonly ProductLocationService $location,
+        private readonly UserLocationResolver $userLocations,
     ) {}
 
     public function index(Request $request): View
     {
         $kategori = trim((string) $request->query('kategori', ''));
-        $userLocation = $this->resolveUserLocation($request);
+        $userLocation = $this->userLocations->resolve($request, profileFallback: true);
 
         $baseQuery = Product::with(['primaryImage', 'user'])
             ->dijual()
@@ -49,43 +51,6 @@ class HomeController extends Controller
             'nearby' => $nearby,
             'latest' => $latest,
         ]);
-    }
-
-    /**
-     * @return array{kota: ?string, lat: ?float, lng: ?float}
-     */
-    private function resolveUserLocation(Request $request): array
-    {
-        if ($request->has('kota')) {
-            $rawCity = trim((string) $request->query('kota', ''));
-
-            if ($rawCity === '' || strcasecmp($rawCity, 'Pilih Lokasimu') === 0) {
-                session()->forget('user_location');
-
-                return ['kota' => null, 'lat' => null, 'lng' => null];
-            }
-
-            $lat = is_numeric($request->query('lat')) ? (float) $request->query('lat') : null;
-            $lng = is_numeric($request->query('lng')) ? (float) $request->query('lng') : null;
-
-            $saved = ['kota' => $rawCity, 'lat' => $lat, 'lng' => $lng];
-            session()->put('user_location', $saved);
-
-            return $saved;
-        }
-
-        if (session()->has('user_location')) {
-            return $this->location->normalize(session('user_location'));
-        }
-
-        $fallbackCity = $request->user()?->kota ?? session('user_profile.kota');
-        $fallbackCity = is_string($fallbackCity) ? trim($fallbackCity) : '';
-
-        if ($fallbackCity === '' || strcasecmp($fallbackCity, 'Pilih Lokasimu') === 0) {
-            return ['kota' => null, 'lat' => null, 'lng' => null];
-        }
-
-        return ['kota' => $fallbackCity, 'lat' => null, 'lng' => null];
     }
 
     /**

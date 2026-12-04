@@ -62,6 +62,28 @@ test('listing survives a partial user_location session', function () {
         ->assertOk();
 });
 
+test('listing keeps coordinates when the same city is filtered again', function () {
+    $this->get(route('products.index', [
+        'kota' => 'Karawang',
+        'lat' => -6.3,
+        'lng' => 107.3,
+    ]))->assertOk();
+
+    $this->get(route('products.index', ['kota' => 'Karawang', 'sort' => 'termurah']))
+        ->assertOk();
+
+    expect(session('user_location'))->toBe([
+        'kota' => 'Karawang',
+        'lat' => -6.3,
+        'lng' => 107.3,
+    ]);
+});
+
+test('listing ignores array location parameters', function () {
+    $this->get(route('products.index').'?kota[]=Karawang&lat[]=-6.3&lng[]=107.3')
+        ->assertOk();
+});
+
 test('listing filters by every part of a comma separated location label', function () {
     Product::factory()->create([
         'user_id' => $this->seller->id,

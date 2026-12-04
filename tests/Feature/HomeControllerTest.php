@@ -86,3 +86,53 @@ test('home nearby matches products from a comma separated location label', funct
 
     expect($response->viewData('nearby')->pluck('id'))->toContain($product->id);
 });
+
+test('home uses the profile city as a personalization fallback', function () {
+    $user = User::factory()->create(['kota' => 'Karawang']);
+    $seller = User::factory()->create();
+
+    $matching = Product::factory()->create([
+        'user_id' => $seller->id,
+        'judul' => 'Produk Karawang Lama',
+        'kota' => 'Karawang',
+    ]);
+    $matching->forceFill(['created_at' => now()->subDays(3)])->save();
+
+    Product::factory()->count(4)->create([
+        'user_id' => $seller->id,
+        'kota' => 'Bandung',
+    ]);
+
+    $response = $this->actingAs($user)->get(route('home'))->assertOk();
+
+    expect($response->viewData('nearby')->pluck('id'))->toContain($matching->id);
+});
+
+test('home respects an explicit location reset', function () {
+    $user = User::factory()->create(['kota' => 'Karawang']);
+    $seller = User::factory()->create();
+
+    $matching = Product::factory()->create([
+        'user_id' => $seller->id,
+        'judul' => 'Produk Karawang Lama',
+        'kota' => 'Karawang',
+    ]);
+    $matching->forceFill(['created_at' => now()->subDays(3)])->save();
+
+    Product::factory()->count(4)->create([
+        'user_id' => $seller->id,
+        'kota' => 'Bandung',
+    ]);
+
+    $response = $this->actingAs($user)
+        ->withSession(['user_location' => ['kota' => null, 'lat' => null, 'lng' => null]])
+        ->get(route('home'))
+        ->assertOk();
+
+    expect($response->viewData('nearby')->pluck('id'))->not->toContain($matching->id);
+});
+
+test('home ignores array location parameters', function () {
+    $this->get(route('home').'?kota[]=Karawang&lat[]=-6.3&lng[]=107.3')
+        ->assertOk();
+});

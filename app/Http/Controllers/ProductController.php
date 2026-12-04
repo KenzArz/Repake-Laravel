@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Services\ProductImageStorage;
 use App\Services\ProductLocationService;
 use App\Services\ProductPublisher;
+use App\Services\UserLocationResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +26,7 @@ class ProductController extends Controller
         private readonly ProductImageStorage $images,
         private readonly ProductPublisher $publisher,
         private readonly ProductLocationService $location,
+        private readonly UserLocationResolver $userLocations,
     ) {}
 
     /**
@@ -87,7 +89,7 @@ class ProductController extends Controller
         $negoOnly = $request->boolean('nego');
 
         // Resolve & sinkronkan lokasi dari query parameter atau session navbar
-        $userLocation = $this->resolveUserLocation($request);
+        $userLocation = $this->userLocations->resolve($request);
         $activeKota = $userLocation['kota'] ?? '';
 
         $defaultSort = 'terbaru';
@@ -97,9 +99,9 @@ class ProductController extends Controller
         $referenceLocation = $userLocation;
         if (($referenceLocation['kota'] ?? null) === null && ($referenceLocation['lat'] ?? null) === null && $sort === 'terdekat') {
             $profileCity = trim((string) ($request->user()?->kota ?? session('user_profile.kota', '')));
-            $referenceLocation = ($profileCity !== '' && ! in_array(mb_strtolower($profileCity), ['pilih lokasimu', 'semua lokasi'], true))
+            $referenceLocation = ! $this->userLocations->isResetLabel($profileCity)
                 ? ['kota' => $profileCity, 'lat' => null, 'lng' => null]
-                : ['kota' => 'Kampus 1 Unsika', 'lat' => -6.3236, 'lng' => 107.3065];
+                : ['kota' => 'Kampus 1 Unsika', 'lat' => null, 'lng' => null];
         }
 
         $locationTarget = (($referenceLocation['kota'] ?? null) !== null || ($referenceLocation['lat'] ?? null) !== null)
@@ -201,47 +203,6 @@ class ProductController extends Controller
             'targetLat',
             'targetLng',
         ));
-    }
-
-    /**
-     * Lokasi filter aktif hanya diambil dari query URL (?kota=...)
-     * atau pilihan eksplisit pengguna di navbar (session user_location).
-     *
-     * @return array{kota: ?string, lat: ?float, lng: ?float}
-     */
-    private function resolveUserLocation(Request $request): array
-    {
-        if ($request->has('kota')) {
-            $rawCity = trim((string) $request->query('kota', ''));
-
-            if ($rawCity === '' || in_array(mb_strtolower($rawCity), ['pilih lokasimu', 'semua lokasi'], true)) {
-                session()->forget('user_location');
-
-                return ['kota' => null, 'lat' => null, 'lng' => null];
-            }
-
-            $existing = session('user_location', []);
-            $isSameCity = isset($existing['kota']) && strcasecmp((string) $existing['kota'], $rawCity) === 0;
-
-            $lat = is_numeric($request->query('lat'))
-                ? (float) $request->query('lat')
-                : ($isSameCity ? ($existing['lat'] ?? null) : null);
-
-            $lng = is_numeric($request->query('lng'))
-                ? (float) $request->query('lng')
-                : ($isSameCity ? ($existing['lng'] ?? null) : null);
-
-            $saved = ['kota' => $rawCity, 'lat' => $lat, 'lng' => $lng];
-            session()->put('user_location', $saved);
-
-            return $saved;
-        }
-
-        if (session()->has('user_location')) {
-            return $this->location->normalize(session('user_location'));
-        }
-
-        return ['kota' => null, 'lat' => null, 'lng' => null];
     }
 
     public function create(): View
