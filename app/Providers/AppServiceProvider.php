@@ -3,9 +3,12 @@
 namespace App\Providers;
 
 use App\Models\CodArea;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -31,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         // { data, message, meta } disusun manual lewat App\Support\ApiResponse.
         JsonResource::withoutWrapping();
 
+        $this->registerRateLimiters();
+
         // Preset lokasi navbar diambil dari tabel cod_areas agar tidak ada
         // daftar kota hardcode yang bisa menyimpang dari data COD.
         View::composer('components.navbar-user', function ($view): void {
@@ -55,5 +60,24 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('locationPresets', $presets);
         });
+    }
+
+    /**
+     * Batas laju per fitur. Kunci memakai ID pengguna untuk request
+     * terautentikasi agar satu IP bersama (mis. kampus) tidak saling
+     * menghabiskan kuota, dan IP untuk request tamu.
+     */
+    private function registerRateLimiters(): void
+    {
+        $byUserOrIp = fn (Request $request): string => (string) ($request->user()?->getAuthIdentifier() ?? $request->ip());
+
+        RateLimiter::for('auth', fn (Request $request): Limit => Limit::perMinute(10)->by((string) $request->ip()));
+        RateLimiter::for('demo-login', fn (Request $request): Limit => Limit::perMinute(30)->by((string) $request->ip()));
+        RateLimiter::for('demo-reset', fn (Request $request): Limit => Limit::perMinute(6)->by($byUserOrIp($request)));
+        RateLimiter::for('public-browse', fn (Request $request): Limit => Limit::perMinute(60)->by((string) $request->ip()));
+        RateLimiter::for('search', fn (Request $request): Limit => Limit::perMinute(60)->by((string) $request->ip()));
+        RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(60)->by($byUserOrIp($request)));
+        RateLimiter::for('chat', fn (Request $request): Limit => Limit::perMinute(120)->by($byUserOrIp($request)));
+        RateLimiter::for('location', fn (Request $request): Limit => Limit::perMinute(30)->by($byUserOrIp($request)));
     }
 }
