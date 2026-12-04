@@ -20,5 +20,8 @@
         "alpinejs": "^3.17.5",
         "axios": "^1.21.0",
         "firebase": "^13.2.0"
+    },
+    "overrides": {
+        "@grpc/grpc-js": "1.13.6"
     }
 }
