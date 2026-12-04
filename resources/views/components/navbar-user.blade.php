@@ -8,16 +8,6 @@
         ?? session('user_location.kota')
         ?? 'Semua Lokasi';
 
-    $locationPresets = [
-        ['label' => 'Kampus 1 Unsika (Telukjambe)', 'lat' => -6.3236, 'lng' => 107.3065],
-        ['label' => 'Kampus 2 Unsika', 'lat' => -6.3298, 'lng' => 107.3112],
-        ['label' => 'Galuh Mas Karawang', 'lat' => -6.3269, 'lng' => 107.2896],
-        ['label' => 'Telukjambe Timur', 'lat' => -6.3250, 'lng' => 107.3010],
-        ['label' => 'Klari', 'lat' => -6.3489, 'lng' => 107.3514],
-        ['label' => 'Karawang Barat', 'lat' => -6.3023, 'lng' => 107.2952],
-        ['label' => 'Bekasi', 'lat' => -6.2383, 'lng' => 106.9756],
-    ];
-
     $ordersLastSeen = session('orders_last_seen_at');
 
     $activeOrderCount = auth()->check()

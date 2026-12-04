@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 // --- Publik (tanpa login) ---
-Route::prefix('v1')->group(function (): void {
+Route::prefix('v1')->middleware('throttle:60,1')->group(function (): void {
     Route::post('/auth/firebase', [AuthController::class, 'login'])
         ->middleware('throttle:10,1');
 

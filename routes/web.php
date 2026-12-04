@@ -81,9 +81,11 @@ Route::middleware(['auth', 'banned'])->group(function () {
 
 // Profil publik penjual lain (dibuka dari detail produk, kartu produk, dan header chat).
 // Sengaja di luar middleware auth agar tamu yang melihat detail produk tetap bisa membukanya.
-Route::get('/penjual/{seller}', [ProfileController::class, 'show'])->name('sellers.show');
+Route::get('/penjual/{seller}', [ProfileController::class, 'show'])
+    ->middleware('throttle:60,1')
+    ->name('sellers.show');
 
-// Admin (wajib login + allowlist email admin)
+// Admin (wajib login + role admin)
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'banned', 'admin'])
@@ -110,7 +112,7 @@ Route::prefix('admin')
     });
 
 // Chat (wajib login)
-Route::middleware(['auth', 'banned'])->group(function () {
+Route::middleware(['auth', 'banned', 'throttle:120,1'])->group(function () {
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::post('/chat', [ChatController::class, 'start'])->name('chat.store');
 
@@ -172,4 +174,5 @@ Route::get('/produk/{slug}', [ProductDetailController::class, 'show'])->name('pr
 Route::get('/products/{slug}', [ProductDetailController::class, 'legacy'])->name('products.legacy');
 
 Route::get('/api/search/suggestions', [ProductController::class, 'suggestions'])
+    ->middleware('throttle:60,1')
     ->name('api.search.suggestions');

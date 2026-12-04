@@ -93,6 +93,10 @@
     --color-danger: #c1543f;
     --color-danger-tint: #efe2db;
     --color-danger-shade: #703c30;
+    /* Alias semantik: beberapa komponen chat memakai nama "error". */
+    --color-error: #c1543f;
+    --color-error-tint: #efe2db;
+    --color-error-shade: #703c30;
     --color-info: #4e7da6;
     --color-info-tint: #e1e7e7;
     --color-info-shade: #375063;
