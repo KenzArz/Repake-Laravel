@@ -199,18 +199,8 @@
                     <button type="button" id="user-menu-toggle"
                         class="flex items-center gap-1.5 rounded-full p-0.5 hover:ring-2 hover:ring-neutral-200 transition cursor-pointer"
                         aria-expanded="false" aria-label="Buka Menu Pengguna">
-                        <div
-                            class="size-8 rounded-full overflow-hidden border border-neutral-300 bg-neutral-100 shrink-0 shadow-2xs">
-                            @if (!empty($userAvatar))
-                                <img src="{{ str_starts_with($userAvatar, 'http') ? $userAvatar : asset($userAvatar) }}"
-                                    alt="{{ auth()->user()->name }}" referrerpolicy="no-referrer"
-                                    onerror="this.onerror=null; this.src='{{ asset('images/default-avatar.png') }}';"
-                                    class="size-full object-cover">
-                            @else
-                                <img src="{{ asset('images/default-avatar.png') }}" alt="{{ auth()->user()->name }}"
-                                    class="size-full object-cover">
-                            @endif
-                        </div>
+                        <x-avatar :src="$userAvatar" :alt="auth()->user()->name" size="md" bg="bg-neutral-100"
+                            shadow="shadow-2xs" />
                         <svg viewBox="0 0 24 24"
                             class="size-3.5 text-neutral-700 stroke-current stroke-2 fill-none transition-transform duration-200"
                             id="user-menu-chevron" aria-hidden="true">
@@ -311,10 +301,9 @@
             @endif
 
             {{-- Tombol +Jual --}}
-            <a href="{{ $r('products.create') }}" {{ $needLogin }}
-                class="rounded-lg bg-lime-400 px-3.5 sm:px-4 py-2 text-xs font-bold text-neutral-900 transition hover:bg-lime-500 shadow-2xs">
+            <x-button href="{{ $r('products.create') }}" size="sm" :data-open-login="$isGuest">
                 +Jual
-            </a>
+            </x-button>
         </div>
     </div>
 </header>

@@ -15,13 +15,12 @@
             <p class="text-xs font-semibold text-neutral-500">
                 {{ $activeCount }} dari {{ $banners->count() }} aktif
             </p>
-            <button type="button" data-banner-add-open
-                class="inline-flex items-center gap-1.5 rounded-lg bg-lime-400 px-4 py-2.5 text-xs font-bold text-neutral-900 transition hover:bg-lime-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2">
+            <x-button type="button" data-banner-add-open>
                 <svg viewBox="0 0 24 24" class="size-3.5 fill-none stroke-current stroke-2.5" aria-hidden="true">
                     <path d="M12 5v14M5 12h14" />
                 </svg>
                 Tambah banner
-            </button>
+            </x-button>
         </div>
     </div>
 
@@ -194,14 +193,12 @@
             </div>
 
             <div class="flex justify-end gap-2 border-t border-neutral-100 pt-3">
-                <button type="button" data-banner-add-close
-                    class="rounded-lg border border-neutral-300 px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100">
+                <x-button type="button" variant="secondary" size="sm" data-banner-add-close>
                     Batal
-                </button>
-                <button type="submit"
-                    class="rounded-lg bg-lime-400 px-4 py-2 text-xs font-bold text-neutral-900 transition hover:bg-lime-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2">
+                </x-button>
+                <x-button type="submit" size="sm">
                     Simpan banner
-                </button>
+                </x-button>
             </div>
         </form>
     </div>

@@ -42,16 +42,8 @@
                     $counterpartUrl = ($other !== null && !$other->is_banned) ? $other->profileUrl() : null;
                 @endphp
 
-                @if ($counterpartUrl)
-                    <a href="{{ $counterpartUrl }}" class="shrink-0 rounded-full transition hover:ring-2 hover:ring-lime-400"
-                        title="Lihat profil {{ $other->name }}">
-                        <img src="{{ $other?->avatar_url ?? asset('images/default-avatar.png') }}" alt=""
-                            class="size-9 shrink-0 rounded-full object-cover sm:size-10">
-                    </a>
-                @else
-                    <img src="{{ $other?->avatar_url ?? asset('images/default-avatar.png') }}" alt=""
-                        class="size-9 shrink-0 rounded-full object-cover sm:size-10">
-                @endif
+                <x-avatar :href="$counterpartUrl" :src="$other?->avatar_url" :alt="$other?->name ?? ''" size="xl"
+                    :border="false" bg="" />
 
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-[15px] font-extrabold leading-tight text-neutral-900 sm:text-[18px]">
@@ -339,15 +331,13 @@
         class="m-auto w-[calc(100%-1rem)] max-w-5xl rounded-2xl bg-transparent p-0 backdrop:bg-neutral-900/70">
         <div class="flex h-[min(92dvh,900px)] flex-col overflow-hidden rounded-2xl bg-white">
             <header class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-200 px-3 py-2.5">
-                <button type="button" data-editor-cancel
-                    class="rounded-lg px-3 py-1.5 text-[13px] font-semibold text-neutral-600 transition hover:bg-neutral-100">
+                <x-button type="button" size="sm" variant="ghost" data-editor-cancel>
                     Batal
-                </button>
+                </x-button>
                 <p class="text-[13px] font-bold text-neutral-900">Edit foto</p>
-                <button type="button" data-editor-save
-                    class="rounded-lg bg-lime-500 px-3.5 py-1.5 text-[13px] font-bold text-neutral-900 transition hover:bg-lime-600 disabled:cursor-not-allowed disabled:opacity-60">
+                <x-button type="button" size="sm" data-editor-save>
                     Selesai
-                </button>
+                </x-button>
             </header>
 
             {{-- Toolbar di atas kanvas supaya area foto dapat tinggi maksimal. --}}
@@ -433,10 +423,9 @@
                         class="shrink-0 rounded-lg border border-neutral-300 px-2.5 py-1.5 text-[12px] font-semibold text-neutral-700 transition hover:bg-neutral-100 aria-pressed:border-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white">
                         16:9
                     </button>
-                    <button type="button" data-crop-apply
-                        class="ml-auto shrink-0 rounded-lg bg-lime-500 px-3 py-1.5 text-[12px] font-bold text-neutral-900 transition hover:bg-lime-600">
+                    <x-button type="button" size="sm" class="ml-auto" data-crop-apply>
                         Terapkan crop
-                    </button>
+                    </x-button>
                 </div>
             </div>
 
@@ -507,14 +496,12 @@
             <p class="mt-2 hidden text-[12px] font-medium text-error" data-offer-error></p>
 
             <div class="mt-5 flex gap-2">
-                <button type="button" data-offer-modal-cancel
-                    class="flex-1 rounded-xl border border-neutral-300 py-2.5 text-[13px] font-semibold text-neutral-800 transition hover:bg-neutral-100">
+                <x-button type="button" variant="secondary" class="flex-1" data-offer-modal-cancel>
                     Batal
-                </button>
-                <button type="submit"
-                    class="flex-1 rounded-xl bg-lime-500 py-2.5 text-[13px] font-bold text-neutral-900 transition hover:bg-lime-600">
+                </x-button>
+                <x-button type="submit" class="flex-1">
                     Simpan
-                </button>
+                </x-button>
             </div>
         </form>
     </dialog>

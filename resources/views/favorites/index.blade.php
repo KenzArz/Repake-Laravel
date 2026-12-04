@@ -24,9 +24,9 @@
             <p class="mt-2 max-w-sm text-body text-neutral-500">
                 Kamu belum menandai produk apapun sebagai favorit. Klik ikon hati pada barang yang kamu sukai untuk melihatnya di sini.
             </p>
-            <a href="{{ route('home') }}" class="mt-6 inline-flex items-center gap-2 rounded-md bg-lime-500 px-5 py-2.5 text-label font-semibold text-neutral-900 transition hover:bg-lime-600">
+            <x-button href="{{ route('home') }}" class="mt-6">
                 Mulai Jelajah Produk
-            </a>
+            </x-button>
         </div>
     @else
         <div class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4" data-favorites-grid>

@@ -150,11 +150,9 @@
                 <p class="mt-3 max-w-md text-sm font-medium text-neutral-200">
                     Yuk, jual di RePake dan kasih kesempatan barangmu dipakai orang lain.
                 </p>
-                <a href="{{ Route::has('products.create') ? route('products.create') : '#' }}" @guest data-open-login
-                @endguest
-                    class="mt-6 inline-flex rounded-lg bg-lime-400 px-5 py-2.5 text-xs font-bold text-neutral-900 transition hover:bg-lime-500">
+                <x-button href="{{ Route::has('products.create') ? route('products.create') : '#' }}" class="mt-6" :data-open-login="auth()->guest()">
                     Jual Barang
-                </a>
+                </x-button>
             </div>
         </section>
 

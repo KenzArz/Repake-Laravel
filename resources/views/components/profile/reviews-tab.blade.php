@@ -125,10 +125,7 @@
                 class="mt-3 w-full rounded-lg border border-neutral-300 bg-white p-2.5 text-xs font-medium leading-relaxed text-neutral-900 focus:border-neutral-900 focus:outline-none"></textarea>
 
             <div class="mt-3 flex justify-end">
-                <button type="submit"
-                    class="rounded-lg bg-lime-500 px-4 py-2 text-xs font-bold text-neutral-900 transition hover:bg-lime-600">
-                    Kirim Ulasan
-                </button>
+                <x-button type="submit" size="sm">Kirim Ulasan</x-button>
             </div>
         </form>
     @endif

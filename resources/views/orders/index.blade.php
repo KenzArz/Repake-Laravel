@@ -151,14 +151,12 @@
             </div>
 
             <div class="mt-6 flex items-center justify-end gap-2.5">
-                <button type="button" data-modal-cancel
-                    class="rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100 cursor-pointer">
+                <x-button type="button" variant="secondary" data-modal-cancel>
                     Kembali
-                </button>
-                <button type="button" id="order-confirm-submit"
-                    class="rounded-xl bg-lime-400 px-4 py-2 text-xs font-bold text-neutral-900 shadow-2xs transition hover:bg-lime-500 cursor-pointer">
+                </x-button>
+                <x-button type="button" id="order-confirm-submit">
                     Konfirmasi
-                </button>
+                </x-button>
             </div>
         </div>
     </div>
@@ -243,9 +241,14 @@
                 iconPrimary.classList.toggle('hidden', isDanger);
                 iconDanger.classList.toggle('hidden', !isDanger);
 
-                submitBtn.className = isDanger
-                    ? 'rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-red-700 cursor-pointer'
-                    : 'rounded-xl bg-lime-400 px-4 py-2 text-xs font-bold text-neutral-900 shadow-2xs transition hover:bg-lime-500 cursor-pointer';
+                // Jangan menimpa seluruh className: tombol memakai komponen x-button
+                // yang membawa kelas layout. Cukup tukar kelas warna sesuai varian.
+                submitBtn.classList.toggle('bg-red-600', isDanger);
+                submitBtn.classList.toggle('text-white', isDanger);
+                submitBtn.classList.toggle('hover:bg-red-700', isDanger);
+                submitBtn.classList.toggle('bg-lime-400', !isDanger);
+                submitBtn.classList.toggle('text-neutral-900', !isDanger);
+                submitBtn.classList.toggle('hover:bg-lime-500', !isDanger);
 
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');

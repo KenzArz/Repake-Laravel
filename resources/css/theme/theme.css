@@ -14,12 +14,7 @@
 @import './typography.css';
 
 /* ===== Base Theme Configuration ===== */
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* Reset box-model dan margin sudah ditangani Preflight Tailwind. */
 
 body {
   background-color: var(--color-surface-page);

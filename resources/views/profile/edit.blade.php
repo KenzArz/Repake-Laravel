@@ -22,14 +22,12 @@
         </div>
 
         <div class="flex items-center gap-3">
-            <a href="{{ route('profile.catalog') }}"
-               class="rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100 shadow-2xs">
+            <x-button href="{{ route('profile.catalog') }}" variant="secondary" class="shadow-2xs">
                 Kembali ke Profil
-            </a>
-            <button type="submit" form="profile-form"
-                    class="rounded-xl bg-lime-400 px-5 py-2.5 text-xs font-bold text-neutral-900 shadow-2xs transition hover:bg-lime-500 cursor-pointer">
+            </x-button>
+            <x-button type="submit" form="profile-form">
                 Simpan Perubahan
-            </button>
+            </x-button>
         </div>
     </div>
 
@@ -60,7 +58,7 @@
 
             {{-- Kolom Kiri: Foto Avatar & Panduan (Col-span 4 pada Desktop) --}}
             <div class="lg:col-span-4">
-                <div class="rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xs text-center">
+                <div class="rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xs text-center">
                     <h3 class="text-sm font-bold text-neutral-900 mb-4">Foto Profil</h3>
 
                     {{-- Avatar Container --}}
@@ -128,7 +126,7 @@
 
             {{-- Kolom Kanan: Formulir Input Data Profil (Col-span 8 pada Desktop) --}}
             <div class="lg:col-span-8">
-                <div class="rounded-3xl border border-neutral-200 bg-white p-6 sm:p-8 shadow-2xs">
+                <div class="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8 shadow-2xs">
                     <h3 class="text-base font-bold text-neutral-900 border-b border-neutral-100 pb-3 mb-6">
                         Informasi Profil &amp; Toko
                     </h3>
@@ -279,14 +277,12 @@
                     {{-- Tombol Aksi Form Bawah --}}
                     <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-neutral-100 pt-6">
                         <div class="flex items-center gap-3">
-                            <button type="submit"
-                                    class="rounded-xl bg-lime-400 px-6 py-2.5 text-xs font-bold text-neutral-900 shadow-2xs transition hover:bg-lime-500 cursor-pointer">
+                            <x-button type="submit">
                                 Simpan Perubahan
-                            </button>
-                            <a href="{{ route('profile.catalog') }}"
-                               class="rounded-xl border border-neutral-300 bg-white px-5 py-2.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100">
+                            </x-button>
+                            <x-button href="{{ route('profile.catalog') }}" variant="secondary">
                                 Batal
-                            </a>
+                            </x-button>
                         </div>
 
                         <button type="button" onclick="document.getElementById('logout-form').submit();"

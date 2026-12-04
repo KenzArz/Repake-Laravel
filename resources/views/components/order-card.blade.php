@@ -74,9 +74,8 @@
 
             @if ($counterpartyUrl)
                 <a href="{{ $counterpartyUrl }}" class="group inline-flex items-center gap-2 min-w-0">
-                    <img src="{{ $counterpartyAvatar }}" alt="{{ $counterpartyName }}" referrerpolicy="no-referrer"
-                        onerror="this.onerror=null; this.src='{{ asset('images/default-avatar.png') }}';"
-                        class="size-6 shrink-0 rounded-full border border-neutral-200 object-cover">
+                    <x-avatar :src="$counterpartyAvatar" :alt="$counterpartyName" size="xs" :border="false"
+                        bg="" class="border border-neutral-200" />
                     <span
                         class="truncate text-xs font-bold text-neutral-900 transition group-hover:text-lime-700 group-hover:underline">
                         {{ $counterpartyName }}
@@ -84,8 +83,8 @@
                 </a>
             @else
                 <div class="inline-flex items-center gap-2 min-w-0">
-                    <img src="{{ $counterpartyAvatar }}" alt="{{ $counterpartyName }}"
-                        class="size-6 shrink-0 rounded-full border border-neutral-200 object-cover">
+                    <x-avatar :src="$counterpartyAvatar" :alt="$counterpartyName" size="xs" :border="false"
+                        bg="" class="border border-neutral-200" />
                     <span class="truncate text-xs font-bold text-neutral-900">{{ $counterpartyName }}</span>
                 </div>
             @endif
@@ -198,24 +197,22 @@
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="status" value="{{ Order::STATUS_SELESAI }}">
-                        <button type="button" data-confirm-trigger data-confirm-variant="primary"
+                        <x-button type="button" variant="success" size="sm" data-confirm-trigger data-confirm-variant="primary"
                             data-confirm-title="Konfirmasi Barang Diterima?"
                             data-confirm-message="Pastikan Anda sudah menerima '{{ $productTitle }}' dari {{ $counterpartyName }}. Transaksi akan selesai dan Anda bisa memberi ulasan."
-                            data-confirm-btn="Ya, Sudah Diterima"
-                            class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 cursor-pointer">
+                            data-confirm-btn="Ya, Sudah Diterima">
                             Barang Diterima
-                        </button>
+                        </x-button>
                     </form>
                 @endif
 
                 @if ($canComplete)
-                    <button type="button" data-complete-trigger
+                    <x-button type="button" size="sm" data-complete-trigger
                         data-complete-action="{{ Route::has('orders.update-status') ? route('orders.update-status', $order) : '#' }}"
                         data-complete-method="PATCH"
-                        data-complete-product="{{ $productTitle }}" data-complete-counter="{{ $counterpartyName }}"
-                        class="rounded-lg bg-lime-400 px-4 py-2 text-xs font-bold text-neutral-900 shadow-2xs transition hover:bg-lime-500 cursor-pointer">
+                        data-complete-product="{{ $productTitle }}" data-complete-counter="{{ $counterpartyName }}">
                         Selesaikan
-                    </button>
+                    </x-button>
                 @endif
             @elseif ($order->status === Order::STATUS_SELESAI)
                 @if ($canMarkStockOut)
@@ -224,21 +221,19 @@
                         @method('PATCH')
                         <input type="hidden" name="status" value="{{ Order::STATUS_SELESAI }}">
                         <input type="hidden" name="completion_type" value="{{ Order::COMPLETION_STOCK_OUT }}">
-                        <button type="button" data-confirm-trigger data-confirm-variant="danger"
+                        <x-button type="button" variant="secondary" size="sm" data-confirm-trigger data-confirm-variant="danger"
                             data-confirm-title="Tandai Stok Habis?"
                             data-confirm-message="Produk '{{ $productTitle }}' akan ditutup dan order lain yang masih menunggu COD otomatis dibatalkan."
-                            data-confirm-btn="Ya, Stok Habis"
-                            class="rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100 cursor-pointer">
+                            data-confirm-btn="Ya, Stok Habis">
                             Tandai Stok Habis
-                        </button>
+                        </x-button>
                     </form>
                 @endif
 
                 @if ($canReview)
-                    <button type="button" data-order-review-toggle
-                        class="rounded-lg bg-lime-400 px-4 py-2 text-xs font-bold text-neutral-900 shadow-2xs transition hover:bg-lime-500 cursor-pointer">
+                    <x-button type="button" size="sm" data-order-review-toggle>
                         Beri Ulasan
-                    </button>
+                    </x-button>
                 @else
                     <span
                         class="inline-flex items-center gap-1 rounded-lg bg-neutral-100 px-3 py-1.5 text-xs font-semibold text-neutral-600">
@@ -247,10 +242,9 @@
                     </span>
                 @endif
             @elseif ($order->status === Order::STATUS_BATAL && $productUrl)
-                <a href="{{ $productUrl }}"
-                    class="rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100">
+                <x-button href="{{ $productUrl }}" variant="secondary" size="sm">
                     Lihat Produk
-                </a>
+                </x-button>
             @endif
         </div>
     </div>
@@ -287,14 +281,12 @@
                 class="mt-2.5 w-full rounded-lg border border-neutral-300 bg-white p-2.5 text-xs font-medium leading-relaxed text-neutral-900 focus:border-neutral-900 focus:outline-none"></textarea>
 
             <div class="mt-3 flex items-center justify-end gap-2">
-                <button type="button" data-order-review-cancel
-                    class="rounded-lg border border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100 cursor-pointer">
+                <x-button type="button" variant="secondary" size="sm" data-order-review-cancel>
                     Batal
-                </button>
-                <button type="submit"
-                    class="rounded-lg bg-lime-500 px-4 py-1.5 text-xs font-bold text-neutral-900 transition hover:bg-lime-600 cursor-pointer">
+                </x-button>
+                <x-button type="submit" size="sm">
                     Kirim Ulasan
-                </button>
+                </x-button>
             </div>
         </form>
     @endif

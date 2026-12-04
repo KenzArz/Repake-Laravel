@@ -9,13 +9,8 @@
     <div class="flex flex-col gap-4 sm:gap-5 md:flex-row md:items-center md:justify-between md:gap-6">
         {{-- Kiri: Avatar + Info User --}}
         <div class="flex items-start sm:items-center gap-3.5 sm:gap-5 min-w-0 {{ $isOwner ? 'pr-9 md:pr-0' : '' }}">
-            <div
-                class="size-16 sm:size-20 md:size-24 shrink-0 rounded-full bg-neutral-200 overflow-hidden border border-neutral-300 grid place-items-center select-none shadow-inner">
-                <img src="{{ !empty($profile['avatar_url']) ? $profile['avatar_url'] : asset('images/default-avatar.png') }}"
-                    alt="{{ $profile['name'] ?? 'Profil' }}" referrerpolicy="no-referrer"
-                    onerror="this.onerror=null; this.src='{{ asset('images/default-avatar.png') }}';"
-                    class="size-full object-cover">
-            </div>
+            <x-avatar :src="$profile['avatar_url'] ?? null" :alt="$profile['name'] ?? 'Profil'" size="2xl"
+                shadow="shadow-inner" class="select-none" />
 
             <div class="min-w-0 flex-1">
                 <h1
@@ -145,13 +140,16 @@
                 </div>
             @else
                 <div class="w-full sm:w-auto">
-                    <button type="button" id="seller-chat-open" @guest data-open-login @endguest @if (auth()->check() && $chatProducts->isEmpty()) disabled title="Penjual belum punya produk aktif" @endif
-                        class="flex items-center justify-center gap-2 rounded-lg bg-lime-400 px-6 py-2.5 text-xs font-bold text-neutral-900 transition hover:bg-lime-500 shadow-2xs w-full sm:w-auto whitespace-nowrap disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-500 disabled:hover:bg-neutral-200">
+                    <x-button type="button" id="seller-chat-open"
+                        :data-open-login="auth()->guest()"
+                        :disabled="auth()->check() && $chatProducts->isEmpty()"
+                        :title="auth()->check() && $chatProducts->isEmpty() ? 'Penjual belum punya produk aktif' : null"
+                        class="w-full whitespace-nowrap shadow-2xs sm:w-auto disabled:bg-neutral-200 disabled:text-neutral-500">
                         <svg viewBox="0 0 24 24" class="size-4 shrink-0 fill-none stroke-current stroke-2">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
                         <span>Chat Penjual</span>
-                    </button>
+                    </x-button>
                 </div>
             @endif
         </div>

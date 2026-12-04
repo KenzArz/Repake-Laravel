@@ -110,10 +110,9 @@
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="action" value="restore_product">
-                            <button type="submit"
-                                class="w-full rounded-lg bg-lime-400 px-3 py-2.5 text-[11px] font-bold text-neutral-900 transition hover:bg-lime-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2">
+                            <x-button type="submit" size="sm" class="w-full">
                                 Aktifkan Produk
-                            </button>
+                            </x-button>
                         </form>
                     @else
                         <form method="POST" action="{{ route('admin.reports.moderate', $report) }}"

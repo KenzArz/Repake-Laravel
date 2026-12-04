@@ -10,20 +10,7 @@
     data-review-card>
     <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-            @if ($reviewerUrl)
-                <a href="{{ $reviewerUrl }}" title="Lihat profil {{ $reviewerName }}"
-                    class="size-8 rounded-full overflow-hidden bg-neutral-200 border border-neutral-300 shrink-0 transition hover:scale-105 hover:ring-2 hover:ring-lime-400">
-                    <img src="{{ $reviewerAvatar }}" alt="{{ $reviewerName }}" referrerpolicy="no-referrer"
-                        onerror="this.onerror=null; this.src='{{ asset('images/default-avatar.png') }}';"
-                        class="size-full object-cover">
-                </a>
-            @else
-                <div class="size-8 rounded-full overflow-hidden bg-neutral-200 border border-neutral-300 shrink-0">
-                    <img src="{{ $reviewerAvatar }}" alt="{{ $reviewerName }}" referrerpolicy="no-referrer"
-                        onerror="this.onerror=null; this.src='{{ asset('images/default-avatar.png') }}';"
-                        class="size-full object-cover">
-                </div>
-            @endif
+            <x-avatar :href="$reviewerUrl" :src="$reviewerAvatar" :alt="$reviewerName" size="md" />
 
             <div class="flex flex-col items-baseline">
                 <h3 class="text-xs sm:text-sm font-bold text-neutral-900">
@@ -117,20 +104,20 @@
                         </button>
                     @endfor
                 </div>
+                @error('rating')
+                    <p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <textarea name="komentar" rows="3" maxlength="500" placeholder="Perbarui pengalaman Anda... (opsional)"
-                class="mt-2 w-full rounded-lg border border-neutral-300 bg-white p-2.5 text-xs font-medium leading-relaxed text-neutral-900 focus:border-neutral-900 focus:outline-none">{{ $review['comment'] }}</textarea>
+                class="mt-2 w-full rounded-lg border border-neutral-300 bg-white p-2.5 text-xs font-medium leading-relaxed text-neutral-900 focus:border-neutral-900 focus:outline-none">{{ old('komentar', $review['comment']) }}</textarea>
 
             <div class="mt-3 flex items-center justify-end gap-2">
                 <button type="button" data-edit-review-cancel
                     class="rounded-lg border border-neutral-300 px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100">
                     Batal
                 </button>
-                <button type="submit"
-                    class="rounded-lg bg-lime-500 px-4 py-2 text-xs font-bold text-neutral-900 transition hover:bg-lime-600">
-                    Simpan
-                </button>
+                <x-button type="submit" size="sm">Simpan</x-button>
             </div>
         </form>
     @endif
