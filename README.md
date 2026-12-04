@@ -1,995 +1,1091 @@
-# Repake - Laravel Marketplace Platform
+# RePake
 
-A marketplace application built with Laravel 13 for buying and selling second-hand goods among UNSIKA students, with Firebase Google authentication, favorites, and product reporting.
+**Marketplace jual-beli barang bekas untuk mahasiswa Universitas Singaperbangsa Karawang (UNSIKA).**
 
-> **Status proyek**: sebagian fitur masih dalam pengembangan. Lihat bagian [Status Fitur](#status-fitur) di bawah sebelum menilai klaim pada bagian Features.
+[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Pest](https://img.shields.io/badge/Pest-5-0A0A0A)](https://pestphp.com/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](#lisensi)
 
-## Table of Contents
+RePake mempertemukan mahasiswa yang ingin menjual barang bekas dengan mahasiswa yang
+membutuhkannya dalam satu ruang yang aman: identitas Google kampus, area COD di sekitar
+kampus, chat langsung, tawar harga, riwayat transaksi, dan ulasan dua arah. Aplikasi web
+dibangun dengan Laravel 13, Blade, Alpine.js, dan Tailwind CSS 4; REST API `/api/v1`
+berbasis Sanctum disediakan untuk konsumen aplikasi Flutter.
 
-1. [Project Overview](#project-overview)
-2. [Features](#features)
-3. [Technology Stack](#technology-stack)
-4. [System Requirements](#system-requirements)
-5. [Installation](#installation)
-6. [Project Structure](#project-structure)
-7. [Configuration](#configuration)
-8. [Development](#development)
-9. [Testing](#testing)
-10. [Deployment](#deployment)
-11. [Contributing](#contributing)
-12. [License](#license)
-
----
-
-## Status Fitur
-
-| Fitur | Status |
+| Lingkungan | URL |
 |---|---|
-| Login Firebase (Google, domain UNSIKA) | ✅ Selesai |
-| Halaman home, detail produk, favorit, profil, edit profil | ✅ Selesai |
-| Favorit tersimpan di database | ✅ Selesai |
-| Profil dengan data nyata (produk, rating, ulasan) | ✅ Selesai (rating/ulasan dari tabel `reviews`) |
-| Jual produk (CRUD + upload 3 foto, konversi WebP) | ✅ Selesai |
-| Pencarian & filter (kata kunci, kategori, kota) | ✅ Selesai |
-| Chat & tawar harga (polling, order saat tawaran diterima) | ✅ Selesai |
-| Notifikasi (pesan baru, tawaran baru, keputusan tawaran) | ✅ Selesai |
-| Admin kategori (CRUD) | ✅ Selesai |
-| Laporkan produk | 🟡 Sebagian — tersimpan, alur admin/solusi belum |
-| API untuk Flutter | ❌ Belum |
+| Produksi | <https://repake.dpdns.org> |
+| Demo penilaian | <https://demo.repake.dpdns.org> |
+| Repositori | <https://github.com/KenzArz/repake-laravel> |
 
-> Rencana & catatan pengerjaan tim disimpan di folder `docs/` **di luar repositori ini** (tidak ikut di-commit).
+> **Instance demo** memakai tiga persona juri dan data contoh yang bisa direset kapan saja.
+> Lihat [Mode Demo Penilaian](#mode-demo-penilaian).
 
 ---
 
-## Project Overview
+## Daftar Isi
 
-Repake is a marketplace platform specifically designed for the second-hand goods market. The application provides a complete ecosystem for buyers and sellers to interact, communicate, and transact safely. Built on Laravel 13 with modern frontend technologies, it offers a robust, scalable, and maintainable codebase.
-
-### Key Objectives
-
-- Facilitate peer-to-peer transactions for second-hand goods
-- Provide communication between buyers and sellers (chat antar pengguna)
-- Implement a comprehensive product management system
-- Ensure secure and reliable user authentication
-- Create an intuitive and responsive user interface
-
----
-
-## Features
-
-### Core Functionality
-
-#### Product Management
-- Complete CRUD operations for products
-- Multiple image upload support per product
-- Product categorization system
-- Location-based product filtering
-- Product search and filtering capabilities
-
-#### User System
-- User authentication (login, registration, logout)
-- User profile management
-- User location tracking for proximity-based features
-- Activity tracking and history
-
-#### Communication System
-- Real-time conversation between users
-- Message threading and history
-- Conversation management
-- Notification system for new messages
-
-#### Favorites System
-- Save products to favorites list
-- Quick access to saved items
-- Favorites management interface
-
-#### Reporting System
-- Report problematic products
-- Report management for administrators
-- Issue tracking and resolution
-
-#### Theme System
-- Custom Material Design 3 inspired theme
-- 56 predefined colors
-- 11 typography styles
-- Comprehensive design system
-- Converted from Flutter/Dart specifications
+1. [Tentang Proyek](#tentang-proyek)
+2. [Fitur Utama](#fitur-utama)
+3. [Teknologi](#teknologi)
+4. [Alur Singkat](#alur-singkat)
+5. [Kebutuhan Sistem](#kebutuhan-sistem)
+6. [Instalasi](#instalasi)
+7. [Konfigurasi `.env`](#konfigurasi-env)
+8. [Setup Firebase](#setup-firebase)
+9. [Data Awal & Seeder](#data-awal--seeder)
+10. [Mode Demo Penilaian](#mode-demo-penilaian)
+11. [Menjalankan Aplikasi](#menjalankan-aplikasi)
+12. [Testing](#testing)
+13. [REST API v1](#rest-api-v1)
+14. [Struktur Proyek](#struktur-proyek)
+15. [Deployment](#deployment)
+16. [Troubleshooting](#troubleshooting)
+17. [Kontribusi](#kontribusi)
+18. [Lisensi](#lisensi)
 
 ---
 
-## Technology Stack
+## Tentang Proyek
 
-### Backend Technologies
+Jual-beli barang bekas di lingkungan kampus biasanya berjalan di grup chat yang berantakan:
+tidak ada katalog, tidak ada verifikasi identitas, tawar-menawar tercampur obrolan lain, dan
+tidak ada riwayat transaksi. RePake merapikannya menjadi satu marketplace khusus UNSIKA.
 
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| Laravel Framework | 13.17 | Core application framework |
-| PHP | 8.3+ | Server-side programming language |
-| MySQL | 8.0+ | Primary relational database |
-| Pest | 5.3 | Testing framework |
-| Composer | 2.x | PHP dependency management |
+**Masalah yang diselesaikan**
 
-### Frontend Technologies
+- Barang bekas tersebar di banyak grup chat dan cepat tenggelam.
+- Penjual dan pembeli tidak punya identitas kampus yang terverifikasi.
+- Kesepakatan harga dan titik COD tidak terdokumentasi.
+- Tidak ada ulasan yang membantu pembeli berikutnya.
 
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| TailwindCSS | 4.0 | Utility-first CSS framework |
-| Vite | 8.0 | Frontend build tool and dev server |
-| JavaScript (Vanilla) | ES6+ | Client-side interactivity |
-| Axios | 1.21.0 | HTTP client library |
+**Pendekatan RePake**
 
-### Development Tools
+- **Identitas tunggal.** Login hanya lewat Google kampus (Firebase Authentication); server
+  menolak email di luar `unsika.ac.id` beserta subdomainnya.
+- **Satu alur transaksi.** Produk → chat → tawar → order COD → selesai → ulasan dua arah.
+- **Lingkup kampus.** Titik COD berupa preset area di sekitar Karawang, ditambah deteksi
+  lokasi browser untuk menampilkan produk terdekat.
+- **Transparan.** Status order, status tawaran, dan riwayat transaksi tersimpan di database.
+- **Dua konsumen.** Web untuk mahasiswa, dan API `/api/v1` untuk aplikasi Flutter.
 
-| Tool | Purpose |
-|------|---------|
-| Laravel Boost | AI-powered development assistance |
-| Laravel Pail | Real-time log monitoring |
-| Laravel Pao | Performance monitoring |
-| Laravel Pint | Code style formatter (PSR-12) |
-| Laravel Tinker | Interactive REPL |
+**Batasan yang disengaja**
+
+- Pembayaran dilakukan tunai saat COD; tidak ada payment gateway.
+- Login password tidak tersedia untuk pengguna umum; akun admin tetap bisa dibuat lewat seeder.
+- Realtime chat memakai polling, bukan WebSocket/SSE.
 
 ---
 
-## System Requirements
+## Fitur Utama
 
-### Minimum Requirements
-
-- **Operating System:** Linux, macOS, or Windows
-- **PHP:** Version 8.3 or higher
-- **Composer:** Version 2.0 or higher
-- **Node.js:** Version 18.x or higher
-- **NPM:** Version 9.x or higher
-- **MySQL:** Version 8.0 or higher, or **MariaDB 10.6+** (proyek ini memakai MariaDB; SQLite tidak didukung)
-- **GD PHP Extension** (untuk upload & pemrosesan gambar)
-- **Git:** Version 2.x or higher
-
-### Required PHP Extensions
-
-- PDO PHP Extension (driver `pdo_mysql` + `mysqli`)
-- GD PHP Extension
-- Mbstring PHP Extension
-- OpenSSL PHP Extension
-- Tokenizer PHP Extension
-- XML PHP Extension
-- Ctype PHP Extension
-- JSON PHP Extension
-- BCMath PHP Extension
-- Fileinfo PHP Extension
-
-### Server Requirements
-
-- Minimum 512MB RAM (1GB recommended)
-- Minimum 1GB free disk space
-- Apache 2.4+ or Nginx 1.18+ (for production)
+| Area | Fitur | Status |
+|---|---|---|
+| Autentikasi | Login Google UNSIKA via Firebase, pembatasan domain email | Selesai |
+| Autentikasi | Logout, sesi database, proteksi akun banned | Selesai |
+| Beranda | Banner promo (carousel), kategori, produk terbaru, produk terdekat | Selesai |
+| Katalog | Pencarian, saran pencarian, filter kategori/kondisi/harga/lokasi, pagination | Selesai |
+| Produk | Detail produk, galeri gambar, info penjual, produk serupa, ulasan | Selesai |
+| Produk | Jual produk (maks. 3 gambar, 5 MB/gambar), edit, hapus, tandai terjual | Selesai |
+| Favorit | Simpan/hapus favorit, halaman daftar favorit | Selesai |
+| Profil | Profil publik penjual, katalog penjual, ulasan penjual | Selesai |
+| Profil | Edit nama/avatar (crop 1:1), ubah lokasi | Selesai |
+| Chat | Percakapan per produk, polling pesan, kirim teks/gambar, hapus pesan, unread count | Selesai |
+| Tawar | Ajukan, ubah, terima, tolak, batalkan tawaran | Selesai |
+| Order | Order otomatis saat tawaran diterima, status COD, selesai/batal, tandai stok | Selesai |
+| Ulasan | Ulasan dua arah per transaksi (pembeli ↔ penjual) | Selesai |
+| Notifikasi | Notifikasi database untuk pesan, tawaran, dan keputusan tawaran | Selesai |
+| Laporan | Laporan produk + unggah bukti (disk privat), moderasi admin | Selesai |
+| Admin | Dashboard, CRUD kategori, CRUD banner + urutan, moderasi laporan | Selesai |
+| Lokasi | Deteksi lokasi browser + preset area COD dengan cache | Selesai |
+| API | REST API v1 dengan token Sanctum untuk aplikasi Flutter | Selesai |
+| Demo | Mode persona juri (pembeli/penjual/admin) + reset data | Selesai |
 
 ---
 
-## Installation
+## Teknologi
 
-### Prerequisites (Wajib)
+### Backend
 
-- **PHP 8.3+** dengan ekstensi: `pdo_mysql`, `mysqli`, `gd`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`
-- **Composer 2.x**
-- **Node.js 18+** dan **NPM 9+**
-- **MariaDB 10.6+** atau **MySQL 8.0+** yang **sedang berjalan** — proyek ini **tidak mendukung SQLite**
+| Komponen | Versi / Keterangan |
+|---|---|
+| PHP | 8.3+ |
+| Laravel | 13.42 |
+| Database | MySQL 8.0+ / MariaDB 10.6+ |
+| Autentikasi API | Laravel Sanctum |
+| Autentikasi web | Firebase Authentication (Google) + session Laravel |
+| Queue / Cache / Session | Driver `database` |
+| Testing | Pest 5 (PHPUnit 12 di bawahnya) |
+| Formatter | Laravel Pint |
 
-### Langkah Instalasi (dari awal sampai akhir)
+### Frontend
+
+| Komponen | Versi / Keterangan |
+|---|---|
+| Template | Blade |
+| Interaktivitas | Alpine.js 3 |
+| Styling | Tailwind CSS 4 |
+| Bundler | Vite 8 (butuh Node `^20.19` atau `>=22.12`) |
+| Firebase SDK | Firebase JS 13 (dimuat dinamis saat login) |
+| Font | Instrument Sans (Bunny Fonts) |
+
+### Ekstensi PHP yang dibutuhkan
+
+Wajib: `ctype`, `filter`, `hash`, `mbstring`, `openssl`, `session`, `tokenizer`,
+`pdo_mysql`, `fileinfo`, `curl`, `dom`, `xml`.
+
+Opsional: `intl` (format tanggal/lokasi), `gd` (tidak wajib — konversi WebP dilakukan
+di browser sebelum unggah).
+
+---
+
+## Alur Singkat
+
+### Autentikasi
+
+```text
+Browser
+  └─ Firebase Google Sign-In
+       └─ ID token
+            └─ POST /auth/firebase
+                 └─ FirebaseTokenVerifier (verifikasi token + domain email)
+                      ├─ web  → session Laravel (Auth::login)
+                      └─ API  → token Sanctum (POST /api/v1/auth/firebase)
+```
+
+Email harus terverifikasi dan berada di domain yang diizinkan
+(`FIREBASE_ALLOWED_DOMAINS`, default `unsika.ac.id`; subdomain ikut diterima).
+Akun yang dibanned selalu ditolak.
+
+### Transaksi
+
+```text
+Penjual pasang produk
+  └─ Pembeli menemukan produk (katalog / beranda / pencarian)
+       └─ Pembeli membuka chat
+            └─ Pembeli mengajukan tawaran (offer)
+                 ├─ ditolak / dibatalkan → chat tetap berjalan
+                 └─ diterima
+                      └─ Order dibuat otomatis (status: disepakati / menunggu COD)
+                           ├─ COD selesai → status selesai
+                           └─ batal → status batal (alasan bisa dicatat)
+                                └─ Pembeli & penjual saling memberi ulasan
+```
+
+### Status order
+
+| Status | Arti |
+|---|---|
+| `pending` | Order dibuat, belum disepakati |
+| `disepakati` | Menunggu COD |
+| `selesai` | Transaksi selesai |
+| `batal` | Dibatalkan |
+
+### Status tawaran
+
+| Status | Arti |
+|---|---|
+| `pending` | Menunggu keputusan penjual |
+| `accepted` | Diterima, order dibuat |
+| `rejected` | Ditolak |
+| `cancelled` | Dibatalkan pembeli |
+
+---
+
+## Kebutuhan Sistem
+
+### Minimum
+
+- PHP 8.3 dengan ekstensi wajib di atas
+- Composer 2
+- Node.js `^20.19` atau `>=22.12` dan npm
+- MySQL 8.0+ atau MariaDB 10.6+
+- Git
+
+### Disarankan
+
+- 2 vCPU, 2 GB RAM untuk pengembangan
+- 2 vCPU, 4 GB RAM untuk produksi kecil
+- HTTPS di produksi (wajib untuk cookie `Secure` dan Firebase)
+
+### Cek cepat
 
 ```bash
-# 1. Clone repositori dan masuk ke folder
-git clone https://github.com/[username]/repake-laravel.git
+php -v
+composer -V
+node -v
+npm -v
+mysql --version
+```
+
+---
+
+## Instalasi
+
+### 1. Clone repositori
+
+```bash
+git clone https://github.com/KenzArz/repake-laravel.git
 cd repake-laravel
+```
 
-# 2. Pasang dependensi PHP dan JavaScript
+### 2. Pasang dependensi
+
+```bash
 composer install
-npm install
+npm ci
+```
 
-# 3. Siapkan environment dan kunci aplikasi
+Gunakan `npm ci` agar versi paket sesuai `package-lock.json`. Jika lockfile berubah,
+pakai `npm install`.
+
+### 3. Siapkan environment
+
+```bash
 cp .env.example .env
 php artisan key:generate
-
-# 4. Buat database aplikasi dan database test (MariaDB/MySQL)
-mysql -u root -e "CREATE DATABASE IF NOT EXISTS repake_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE DATABASE IF NOT EXISTS repake_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-# Sesuaikan kredensial (DB_DATABASE, DB_USERNAME, DB_PASSWORD) di file .env
-
-# 5. Jalankan migrasi dan seed
-php artisan migrate
-php artisan db:seed
-
-# 6. Buat symbolic link storage (wajib agar upload gambar tampil)
-php artisan storage:link
-
-# 7. Build aset satu kali
-npm run build
-
-# 8. Jalankan aplikasi (lihat bagian "Menjalankan Aplikasi" di bawah)
-composer dev
 ```
 
-Akses aplikasi di: **http://localhost:8000**
-
-> **Tips:** skrip `composer setup` di `composer.json` menggabungkan langkah 2–7
-> (install → `.env` → key → migrate → npm → build) dalam satu perintah.
-
-### Menjalankan Aplikasi (PENTING)
-
-Gunakan **`composer dev`**, bukan `php artisan serve` sendirian:
-
-```bash
-composer dev
-```
-
-Perintah ini menjalankan `php artisan dev`, yang memulai **4 proses sekaligus**:
-
-| Proses | Keterangan |
-|---|---|
-| `php artisan serve` | Server aplikasi di `http://127.0.0.1:8000` |
-| `php artisan queue:listen` | Worker antrian (dibutuhkan notifikasi/email) |
-| `php artisan pail` | Log real-time di terminal |
-| `npm run dev` | Vite dev server dengan hot-reload aset |
-
-> Mengganti dengan `php artisan serve` saja tetap bisa membuka aplikasi, tetapi
-> **hot-reload (Live Reload) dan worker antrian tidak berjalan** — hasil edit CSS/JS
-> tidak muncul, dan fitur yang bergantung antrian tidak aktif.
-
-Untuk akses dari perangkat lain di jaringan yang sama, **Vite perlu bind ke alamat
-antarmuka jaringan** (default-nya `localhost`, sehingga hanya bisa diakses dari
-mesin ini). Set kedua variabel berikut di `.env` secara **bersamaan**:
+Buka `.env`, lalu isi minimal:
 
 ```env
-VITE_DEV_HOST=0.0.0.0        # alamat yang di-bind Vite (0.0.0.0 = semua antarmuka)
-VITE_HMR_HOST=192.168.1.10   # IP LAN mesin ini — WAJIB diisi bila VITE_DEV_HOST=0.0.0.0
-```
-
-Kemudian jalankan ulang `composer dev`, dan perangkat lain membuka
-`http://<IP-mesin>:8000`.
-
-> ⚠️ Jangan set `VITE_DEV_HOST=0.0.0.0` tanpa `VITE_HMR_HOST`. `0.0.0.0` adalah
-> alamat bind, bukan alamat tujuan: browser (terutama Windows/Chrome) gagal
-> memuat aset dari `http://0.0.0.0:5173` dengan `ERR_ADDRESS_INVALID`.
-
-### Batas Upload Gambar
-
-Form jual/edit produk menerima maksimal **3 gambar, 5MB per gambar**. Pastikan
-konfigurasi PHP tidak lebih kecil dari itu, kalau tidak body request dibuang
-oleh PHP dan muncul error 419 (form seperti ter-reset):
-
-```ini
-; php.ini (CLI dan FPM) — nilai minimum
-upload_max_filesize = 6M
-post_max_size = 20M
-memory_limit = 256M
-```
-
-`public/.user.ini` sudah menyetel nilai tersebut untuk PHP-FPM/CGI. Untuk
-`php artisan serve` (PHP CLI), nilai `php.ini` di atas tetap perlu diterapkan
-manual karena `.user.ini` tidak dibaca oleh server bawaan PHP.
-
----
-
-## Project Structure
-
-### Directory Organization
-
-```
-repake-laravel/
-├── app/
-│   ├── Console/                    # Console commands
-│   ├── Exceptions/                 # Exception handlers
-│   ├── Helpers/                    # Helper classes
-│   │   └── ThemeHelper.php
-│   ├── Http/
-│   │   ├── Controllers/            # Application controllers
-│   │   ├── Middleware/             # HTTP middleware
-│   │   └── Requests/               # Form request validators
-│   ├── Models/                     # Eloquent models
-│   └── Providers/                  # Service providers
-│
-├── bootstrap/
-│   └── app.php                     # Application bootstrapping
-│
-├── config/                         # Configuration files
-│   ├── app.php
-│   ├── database.php
-│   ├── theme.php                   # Custom theme configuration
-│   └── ...
-│
-├── database/
-│   ├── factories/                  # Model factories
-│   ├── migrations/                 # Database migrations
-│   └── seeders/                    # Database seeders
-│
-├── public/                         # Public web root
-│   ├── build/                      # Compiled assets
-│   └── index.php                   # Application entry point
-│
-├── resources/
-│   ├── css/
-│   │   ├── app.css                 # Main CSS entry point
-│   │   └── theme/                  # Theme system files
-│   │       ├── colors.css
-│   │       ├── typography.css
-│   │       ├── theme.css
-│   │       └── README.md
-│   ├── js/
-│   │   ├── app.js                  # Main JavaScript entry point
-│   │   └── bootstrap.js
-│   └── views/                      # Blade templates
-│
-├── routes/
-│   ├── web.php                     # Web routes
-│   ├── api.php                     # API routes
-│   └── console.php                 # Console routes
-│
-├── storage/
-│   ├── app/                        # Application files
-│   ├── framework/                  # Framework files
-│   └── logs/                       # Application logs
-│
-├── tests/
-│   ├── Feature/                    # Feature tests
-│   └── Unit/                       # Unit tests
-│
-├── theme/                          # Original Dart theme files
-│   ├── app_colors.dart
-│   ├── app_text_styles.dart
-│   ├── app_theme.dart
-│   └── CONVERSION_SUMMARY.md
-│
-├── .env.example                    # Environment template
-├── .gitignore                      # Git ignore rules
-├── composer.json                   # PHP dependencies
-├── package.json                    # JavaScript dependencies
-├── phpunit.xml                     # PHPUnit configuration
-├── vite.config.js                  # Vite configuration
-├── README.md                       # This file
-```
-
-### Key Components
-
-#### Controllers
-
-| Controller | Responsibility |
-|------------|----------------|
-| `HomeController` | Halaman beranda (kategori, produk, banner) |
-| `ProductController` | Listing, pencarian/filter, dan form jual produk |
-| `ProductDetailController` | Detail produk & laporan produk |
-| `FavoriteController` | Toggle & daftar favorit |
-| `ProfileController` | Profil, katalog, edit profil |
-| `ChatController` | Chat, tawaran harga, order saat tawaran diterima |
-| `NotificationController` | Notifikasi pengguna |
-| `LocationController` | Lokasi pengguna dari browser |
-| `Admin\CategoryController` | CRUD kategori (admin) |
-| `Auth\FirebaseAuthController` | Login/logout via Firebase Google |
-
-#### Models
-
-| Model | Description |
-|-------|-------------|
-| `User` | User accounts and authentication |
-| `Product` | Product listings |
-| `ProductImage` | Product images (one-to-many with Product) |
-| `Category` | Product categories |
-| `Favorite` | User favorites |
-| `Conversation` | Chat conversations between users |
-| `Message` | Chat messages (text & tawaran) |
-| `Report` | Product reports |
-| `Order` | Transaksi dari tawaran yang disepakati |
-| `Review` | Ulasan pembeli untuk penjual |
-| `CodArea` | Wilayah layanan COD |
-
-#### Database Schema
-
-**Core Tables:**
-- `users` - User accounts
-- `sessions` - Session management
-- `password_reset_tokens` - Password reset functionality
-- `cache` - Application cache
-- `jobs` - Queue system
-- `failed_jobs` - Failed queue jobs
-
-**Application Tables:**
-- `categories` - Product categories
-- `products` - Product listings
-- `product_images` - Product images
-- `product_cod_areas` - Pivot produk & wilayah COD
-- `cod_areas` - Wilayah layanan COD
-- `favorites` - User favorites
-- `conversations` - User conversations
-- `messages` - Chat messages
-- `reports` - Product reports
-- `orders` - Transaksi dari tawaran yang disepakati
-- `reviews` - Ulasan pembeli untuk penjual
-- `notifications` - Notifikasi pengguna
-
----
-
-## Configuration
-
-### Environment Configuration
-
-The `.env` file contains all environment-specific configuration. Key configuration areas include:
-
-#### Application Settings
-
-```env
-APP_NAME="Repake Marketplace"
-APP_ENV=local
-APP_DEBUG=true
 APP_URL=http://localhost:8000
-APP_LOCALE=en
-APP_FALLBACK_LOCALE=en
-```
 
-#### Database Configuration
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
 DB_DATABASE=repake_db
 DB_USERNAME=root
 DB_PASSWORD=
-```
 
-#### Session Management
-
-```env
-SESSION_DRIVER=database
-SESSION_LIFETIME=120
-SESSION_ENCRYPT=false
-```
-
-#### Cache Configuration
-
-```env
-CACHE_STORE=database
-CACHE_PREFIX=
-```
-
-#### Queue Configuration
-
-```env
-QUEUE_CONNECTION=database
-```
-
-#### Mail Configuration
-
-```env
-MAIL_MAILER=log
-MAIL_FROM_ADDRESS="hello@example.com"
-MAIL_FROM_NAME="${APP_NAME}"
-```
-
-#### Firebase Authentication
-
-Login website memakai **Firebase Authentication (provider Google)**. ID token diverifikasi di server, lalu domain email dibatasi di Laravel.
-
-Aktifkan di Firebase Console:
-
-1. **Build → Authentication → Sign-in method → Google → Enable**.
-2. **Authentication → Settings → Authorized domains**: pastikan `localhost` ada.
-3. **Project settings → General → Your apps → Web app**: salin `apiKey`, `authDomain`, `projectId`, `appId`.
-4. Isi `.env`:
-
-```env
-FIREBASE_API_KEY=
-FIREBASE_AUTH_DOMAIN=
-FIREBASE_PROJECT_ID=
-FIREBASE_APP_ID=
-# Domain email yang boleh login; subdomain ikut diterima.
+FIREBASE_API_KEY=...
+FIREBASE_AUTH_DOMAIN=...
+FIREBASE_PROJECT_ID=...
+FIREBASE_APP_ID=...
 FIREBASE_ALLOWED_DOMAINS=unsika.ac.id
+
+ADMIN_EMAIL=email-google-kamu@unsika.ac.id
 ```
 
-Setelah mengubah `.env`, jalankan `php artisan config:clear`.
+Detail setiap variabel ada di [Konfigurasi `.env`](#konfigurasi-env).
 
-Catatan: `apiKey` Firebase bukan rahasia (terlihat di browser). Jangan membatasinya dengan *HTTP referrer* jika key yang sama dipakai server untuk `accounts:lookup`, karena request server tidak mengirim referrer dan verifikasi login akan gagal.
+### 4. Buat database
 
-### Theme Configuration
+```bash
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS repake_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
 
-The theme system is configured in `config/theme.php` and includes:
+Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` bila tidak memakai `root`.
 
-- Color palette (56 colors)
-- Typography system (11 text styles)
-- Material Design 3 color scheme
-- Semantic color mappings
+### 5. Migrasi dan seed
 
-For detailed theme documentation, see `resources/css/theme/README.md`.
+```bash
+php artisan migrate
+php artisan db:seed
+```
 
----
+`db:seed` menjalankan `DatabaseSeeder`: kategori, area COD, admin, dan banner.
+Jika `ADMIN_EMAIL` kosong, `AdminSeeder` dilewati dengan peringatan.
 
-## Development
+### 6. Tautkan storage
 
-### Local Development Setup
+```bash
+php artisan storage:link
+```
 
-#### Starting Development Servers
+Wajib agar gambar hasil unggah (produk, banner, avatar) bisa diakses browser.
 
-Cara utama menjalankan aplikasi (server + queue + log + Vite hot-reload sekaligus):
+### 7. Build aset frontend
+
+```bash
+npm run build
+```
+
+Untuk pengembangan dengan hot-reload, lewati langkah ini dan jalankan `composer dev`
+(lihat [Menjalankan Aplikasi](#menjalankan-aplikasi)).
+
+### 8. Jalankan
 
 ```bash
 composer dev
 ```
 
-Alternatif manual:
+Buka <http://localhost:8000>.
+
+### Ringkasan perintah Composer
+
+| Perintah | Isi |
+|---|---|
+| `composer setup` | `composer install` + salin `.env` + `key:generate` + `migrate --force` + `npm install` + `npm run build` |
+| `composer dev` | Menjalankan server, queue listener, log (`pail`), dan Vite sekaligus |
+| `composer dev-lan` | Sama seperti `dev`, tetapi server dan Vite bind ke `0.0.0.0` |
+| `composer test` | `config:clear` lalu `php artisan test` |
+| `composer lint` | `pint --test` |
+
+> **Penting:** `composer setup` **tidak** menjalankan `db:seed` dan **tidak** membuat
+> `storage:link`. Setelah `composer setup`, tetap jalankan:
+>
+> ```bash
+> php artisan db:seed
+> php artisan storage:link
+> ```
+
+### Mengimpor dump database (opsional)
+
+Repositori menyertakan `repake_db.sql` berisi skema + data contoh siap pakai
+(8 produk, 3 banner, 8 kategori, 7 area COD). Berguna untuk demo cepat tanpa seed manual.
 
 ```bash
-# Hanya server Laravel (tanpa queue & hot-reload)
-php artisan serve
-
-# Hanya Vite dev server (untuk hot module replacement)
-npm run dev
+mysql -u root repake_db < repake_db.sql
+php artisan optimize:clear
 ```
 
-#### Building Assets
+Dump memakai `DROP TABLE IF EXISTS`, jadi **menimpa** tabel yang namanya sama.
+Jangan impor ke database yang datanya ingin dipertahankan.
 
-**Development Build:**
+---
+
+## Konfigurasi `.env`
+
+Semua nilai di bawah adalah contoh. Jangan pernah meng-commit `.env` asli.
+
+### Aplikasi
+
+| Variabel | Contoh | Keterangan |
+|---|---|---|
+| `APP_NAME` | `RePake` | Nama aplikasi |
+| `APP_ENV` | `local` | `local` untuk pengembangan, `production` untuk server |
+| `APP_KEY` | `base64:...` | Hasil `php artisan key:generate` |
+| `APP_DEBUG` | `false` | **Wajib `false` di produksi** |
+| `APP_URL` | `https://repake.example.com` | URL publik, dipakai untuk tautan dan aset |
+| `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu |
+| `APP_LOCALE` | `id` | Bahasa aplikasi |
+| `TRUSTED_PROXIES` | kosong / `*` | Isi bila di belakang reverse proxy |
+
+### Database
+
+| Variabel | Contoh |
+|---|---|
+| `DB_CONNECTION` | `mysql` |
+| `DB_HOST` | `127.0.0.1` |
+| `DB_PORT` | `3306` |
+| `DB_DATABASE` | `repake_db` |
+| `DB_USERNAME` | `repake` |
+| `DB_PASSWORD` | `rahasia` |
+
+### Session, cache, queue, storage
+
+| Variabel | Default | Keterangan |
+|---|---|---|
+| `SESSION_DRIVER` | `database` | Sesi disimpan di tabel `sessions` |
+| `SESSION_ENCRYPT` | `true` | Isi sesi dienkripsi |
+| `SESSION_SECURE_COOKIE` | otomatis | `true` saat `APP_ENV=production`; isi manual bila perlu |
+| `CACHE_STORE` | `database` | Cache di tabel `cache` |
+| `QUEUE_CONNECTION` | `database` | Queue di tabel `jobs` |
+| `FILESYSTEM_DISK` | `local` | Disk default; gambar memakai disk `public` secara eksplisit |
+
+### Mail
+
+| Variabel | Default | Keterangan |
+|---|---|---|
+| `MAIL_MAILER` | `log` | Email ditulis ke log, tidak dikirim |
+| `MAIL_FROM_ADDRESS` | `hello@example.com` | Ganti dengan alamat resmi |
+
+### Firebase
+
+| Variabel | Keterangan |
+|---|---|
+| `FIREBASE_API_KEY` | Web API key dari Firebase Console |
+| `FIREBASE_AUTH_DOMAIN` | `<project>.firebaseapp.com` |
+| `FIREBASE_PROJECT_ID` | ID project Firebase |
+| `FIREBASE_APP_ID` | App ID web |
+| `FIREBASE_ALLOWED_DOMAINS` | Daftar domain email yang boleh login, pisahkan koma |
+
+### Admin
+
+| Variabel | Keterangan |
+|---|---|
+| `ADMIN_EMAIL` | Email Google yang dijadikan admin oleh `AdminSeeder` |
+| `ADMIN_PASSWORD` | Opsional; hanya dipakai saat akun admin pertama kali dibuat |
+
+### Mode demo
+
+| Variabel | Default | Keterangan |
+|---|---|---|
+| `DEMO_MODE` | `false` | `true` hanya di instance demo |
+| `DEMO_BUYER_EMAIL` | `juri.pembeli@demo.local` | Persona pembeli |
+| `DEMO_SELLER_EMAIL` | `juri.penjual@demo.local` | Persona penjual |
+| `DEMO_ADMIN_EMAIL` | `juri.admin@demo.local` | Persona admin |
+| `DEMO_URL` | `https://demo.repake.dpdns.org` | Tautan demo di modal login produksi |
+| `DEMO_PRODUCTION_URL` | `https://repake.dpdns.org` | Tautan produksi di modal login demo |
+
+Setelah mengubah `.env`:
+
 ```bash
-npm run dev
+php artisan optimize:clear
 ```
 
-**Production Build:**
-```bash
-npm run build
-```
+---
 
-### Code Quality
+## Setup Firebase
 
-#### Code Formatting
+Login web dan API memakai **Firebase Authentication dengan provider Google**.
 
-The project uses Laravel Pint for automated code formatting according to PSR-12 standards.
+### Langkah di Firebase Console
 
-```bash
-# Format all PHP files
-./vendor/bin/pint
+1. **Build → Authentication → Sign-in method → Google → Enable.**
+2. **Authentication → Settings → Authorized domains**, pastikan berisi:
+   - `localhost`
+   - domain produksi (mis. `repake.dpdns.org`)
+   - domain demo (mis. `demo.repake.dpdns.org`)
+3. **Project settings → General → Your apps → Web app**, salin `apiKey`, `authDomain`,
+   `projectId`, dan `appId` ke `.env`.
+4. Isi `FIREBASE_ALLOWED_DOMAINS` dengan domain email kampus, mis. `unsika.ac.id`.
+   Subdomain otomatis ikut diterima.
 
-# Check formatting without making changes
-./vendor/bin/pint --test
+### Catatan keamanan
 
-# Format specific file
-./vendor/bin/pint app/Models/User.php
-```
+- `FIREBASE_API_KEY` **bukan rahasia**; nilainya memang terlihat di browser.
+- Jangan membatasi API key dengan *HTTP referrer* jika key yang sama dipakai server untuk
+  `accounts:lookup`, karena request server tidak mengirim referrer dan verifikasi login
+  akan gagal.
+- Domain email tetap diverifikasi ulang di server. Membatasi domain di Firebase Console
+  saja tidak cukup.
+- Login Google memerlukan HTTPS di produksi. Di HTTP biasa, cookie `Secure` tidak terkirim.
 
-#### Code Style Guidelines
+---
 
-- Follow PSR-12 coding standards
-- Use meaningful variable and method names
-- Write comprehensive PHPDoc comments
-- Keep methods focused and concise
-- Follow Laravel naming conventions
+## Data Awal & Seeder
 
-### Database Management
+| Seeder | Isi | Aman diulang? |
+|---|---|---|
+| `DatabaseSeeder` | Memanggil `CategorySeeder`, `CodAreaSeeder`, `AdminSeeder`, `BannerSeeder` | Ya |
+| `CategorySeeder` | 8 kategori: Elektronik, Pakaian, Perabot, Olahraga, Buku, Hobi, Otomotif, Lainnya | Ya (`updateOrCreate`) |
+| `CodAreaSeeder` | 7 preset area COD di Karawang/Bekasi | Ya (`updateOrCreate`) |
+| `AdminSeeder` | Akun admin dari `ADMIN_EMAIL` | Ya (tidak menimpa password) |
+| `BannerSeeder` | 3 banner promo beranda | Ya (`updateOrCreate` by `sort_order`) |
+| `ProductionSampleSeeder` | 8 produk + 10 gambar produksi | **Tidak** — memakai `forceCreate` |
+| `DemoSeeder` | 3 persona, 14 produk, 3 percakapan, 2 order, ulasan | Hanya lewat `demo:reset` |
 
-#### Running Migrations
-
-```bash
-# Run all pending migrations
-php artisan migrate
-
-# Rollback last migration batch
-php artisan migrate:rollback
-
-# Reset and re-run all migrations
-php artisan migrate:fresh
-
-# Run migrations with seeding
-php artisan migrate:fresh --seed
-```
-
-#### Creating Migrations
+### Perintah seed
 
 ```bash
-# Create a new migration
-php artisan make:migration create_products_table
-
-# Create migration with model
-php artisan make:model Product -m
-```
-
-#### Database Seeding
-
-```bash
-# Run all seeders
+# Data inti (kategori, area COD, admin, banner)
 php artisan db:seed
 
-# Run specific seeder
-php artisan db:seed --class=CategorySeeder
+# Data contoh produksi — jalankan SEKALI saja
+php artisan db:seed --class=ProductionSampleSeeder --force
+
+# Data demo penilaian (menghapus lalu mengisi ulang)
+php artisan demo:reset --force
+
+# Bangun ulang skema dari nol (HANYA di lokal/demo)
+php artisan demo:reset --force --fresh
 ```
 
-### Artisan Commands
+> **Peringatan:** `demo:reset` mengosongkan tabel pengguna, produk, order, chat, dan
+> turunannya, lalu mengisi ulang. Perintah ini menolak berjalan saat `APP_ENV=production`.
 
-#### Common Commands
+### Kredensial demo
+
+Persona demo memakai email domain `demo.local` dan **tidak** memakai password — login
+dilakukan lewat tombol persona.
+
+| Persona | Nama tampilan | Email |
+|---|---|---|
+| Pembeli | Alya Ramadhani | `juri.pembeli@demo.local` |
+| Penjual | Rizky Pratama | `juri.penjual@demo.local` |
+| Admin | Admin Repake Demo | `juri.admin@demo.local` |
+
+---
+
+## Mode Demo Penilaian
+
+Mode demo membuat instance bisa dipakai juri/dosen tanpa akun kampus. Panel
+**Ganti Akun Persona** muncul otomatis di halaman.
+
+### Syarat aktif
+
+```env
+APP_ENV=local          # atau staging — BUKAN production
+DEMO_MODE=true
+DEMO_URL=https://demo.repake.dpdns.org
+SESSION_SECURE_COOKIE=true   # bila diakses lewat HTTPS
+```
+
+`DemoLoginController` dan `DemoResetController` sengaja menolak berjalan saat
+`app()->isProduction()`, meskipun `DEMO_MODE=true` terbawa ke server.
+
+### Reset data demo
 
 ```bash
-# List all available commands
-php artisan list
-
-# Clear application cache
-php artisan cache:clear
-
-# Clear configuration cache
-php artisan config:clear
-
-# Clear view cache
-php artisan view:clear
-
-# Clear route cache
-php artisan route:clear
-
-# List all routes
-php artisan route:list
-
-# Generate application key
-php artisan key:generate
-
-# Create storage link
-php artisan storage:link
+php artisan demo:reset --force
 ```
 
-#### Creating Application Components
+Perintah ini menghapus data demo lalu mengisi ulang dalam satu transaksi, tanpa DDL.
+Gunakan `--fresh` hanya saat ada migrasi baru yang mengubah skema.
+
+Panel juga menyediakan tombol reset untuk persona admin
+(`POST /demo/reset`, dibatasi throttle `demo-reset`).
+
+### Alamat lama
+
+| Rute | Fungsi |
+|---|---|
+| `POST /demo/masuk/{persona}` | Login sebagai `pembeli`, `penjual`, atau `admin` |
+| `POST /demo/reset` | Reset data demo (khusus persona admin) |
+
+---
+
+## Menjalankan Aplikasi
+
+### Cara utama
 
 ```bash
-# Create controller
-php artisan make:controller ProductController
-
-# Create model
-php artisan make:model Product
-
-# Create model with migration and factory
-php artisan make:model Product -mf
-
-# Create middleware
-php artisan make:middleware CheckAdmin
-
-# Create request
-php artisan make:request StoreProductRequest
-
-# Create seeder
-php artisan make:seeder ProductSeeder
-
-# Create factory
-php artisan make:factory ProductFactory
+composer dev
 ```
 
-### Interactive Development
+Perintah ini menjalankan empat proses:
 
-#### Laravel Tinker
+| Proses | Perintah |
+|---|---|
+| Server | `php artisan serve` |
+| Queue | `php artisan queue:listen --tries=1` |
+| Log | `php artisan pail` |
+| Vite | `npm run dev` |
 
-Laravel Tinker provides an interactive REPL for the application.
+### Manual
 
 ```bash
-# Start Tinker session
-php artisan tinker
+# Terminal 1
+php artisan serve
 
-# Example usage
->>> User::count()
->>> User::factory()->create()
->>> Product::all()
->>> cache()->get('key')
+# Terminal 2
+npm run dev
+
+# Terminal 3 (opsional)
+php artisan queue:listen --tries=1
 ```
 
-### Logging and Monitoring
-
-#### Real-time Log Monitoring
+### Akses dari perangkat lain (LAN)
 
 ```bash
-# Monitor logs in real-time
-php artisan pail
-
-# Filter by log level
-php artisan pail --level=error
-
-# Filter by message
-php artisan pail --filter="exception"
+composer dev-lan
 ```
+
+Atau set di `.env`:
+
+```env
+VITE_DEV_HOST=0.0.0.0
+VITE_HMR_HOST=192.168.1.10
+```
+
+Kedua nilai harus diisi bersamaan. Tanpa `VITE_HMR_HOST`, browser (terutama Chrome di
+Windows) gagal memuat aset dari `0.0.0.0`.
+
+### Catatan produksi
+
+- Hapus `public/hot` jika tertinggal dari sesi `npm run dev`; jika tidak, Laravel akan
+  merujuk ke server Vite yang tidak ada.
+- Jalankan `npm run build` setiap kali aset berubah.
+- Jangan pernah menjalankan `composer` dengan `sudo`.
 
 ---
 
 ## Testing
 
-### Testing Framework
-
-The project uses Pest PHP as the primary testing framework, providing an elegant and expressive testing syntax.
-
-> **Sebelum menjalankan test**, pastikan database `repake_testing` sudah dibuat
-> (lihat langkah 4 di bagian Installation) dan ekstensi PHP `gd` terpasang
-> (dibutuhkan test upload gambar).
-
-### Running Tests
+Proyek memakai **Pest 5**. Semua test berada di `tests/Feature` dan `tests/Unit`.
 
 ```bash
-# Run all tests
-composer test
-
-# Or using Artisan
+# Seluruh suite
 php artisan test
 
-# Or using Pest directly
-./vendor/bin/pest
+# Ringkas
+php artisan test --compact
 
-# Run specific test file
-./vendor/bin/pest tests/Feature/ExampleTest.php
+# Satu file
+php artisan test tests/Feature/ChatOfferTest.php
 
-# Run with coverage report
-./vendor/bin/pest --coverage
-
-# Run tests in parallel
-./vendor/bin/pest --parallel
+# Filter nama test
+php artisan test --filter=offer
 ```
 
-### Creating Tests
+### Database test
+
+`phpunit.xml` secara default memakai MySQL dengan database `repake_testing`:
+
+```env
+DB_CONNECTION=mysql
+DB_DATABASE=repake_testing
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Siapkan sekali:
 
 ```bash
-# Create feature test
-php artisan make:test ProductTest
-
-# Create unit test
-php artisan make:test ProductTest --unit
-
-# Create Pest test explicitly
-php artisan make:test ProductTest --pest
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS repake_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ```
 
-### Test Structure
+Atau jalankan tanpa MySQL memakai SQLite in-memory:
 
+```bash
+DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test
 ```
+
+### Formatter
+
+```bash
+./vendor/bin/pint          # perbaiki
+./vendor/bin/pint --test   # cek saja
+```
+
+---
+
+## REST API v1
+
+API ditujukan untuk aplikasi Flutter. Basis URL: `/api/v1`.
+
+### Autentikasi
+
+1. Aplikasi Flutter mendapatkan Firebase ID token dari Google Sign-In.
+2. Kirim ke `POST /api/v1/auth/firebase` dengan body `{ "id_token": "..." }`.
+3. Respons berisi token Sanctum. Sertakan pada request berikutnya:
+
+```http
+Authorization: Bearer <token>
+Accept: application/json
+```
+
+### Format respons
+
+```json
+{
+  "data": {},
+  "message": "",
+  "meta": {}
+}
+```
+
+Error memakai `{ "message": "...", "errors": {} }`.
+
+### Grup endpoint
+
+| Grup | Endpoint utama |
+|---|---|
+| Auth | `POST /auth/firebase`, `POST /auth/logout` |
+| Beranda | `GET /home`, `GET /categories` |
+| Produk | `GET /products`, `GET /products/suggestions`, `GET /products/{id}`, `GET /products/{id}/reviews` |
+| Produk (tulis) | `POST /products`, `PUT /products/{id}`, `DELETE /products/{id}`, `POST /products/{id}/report` |
+| Profil | `GET /me`, `PATCH /me`, `PUT /me/location`, `GET /me/products`, `GET /me/reviews` |
+| Penjual publik | `GET /sellers/{seller}` |
+| Favorit | `GET /favorites`, `POST /favorites/{id}/toggle` |
+| Order | `GET /orders`, `PATCH /orders/{order}/status` |
+| Ulasan | `POST /orders/{order}/reviews`, `PATCH /reviews/{review}`, `DELETE /reviews/{review}` |
+| Chat | `GET /chats`, `POST /chats`, `GET /chats/unread-count`, `GET /chats/{conversation}`, `GET /chats/{conversation}/messages`, `POST /chats/{conversation}/messages` |
+| Offer | `PUT /chats/{conversation}/messages/{message}/offer`, `POST .../accept`, `POST .../reject`, `POST .../cancel`, `POST /chats/{conversation}/sold` |
+| Notifikasi | `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/read-all` |
+
+Produk dan penjual memakai UUID sebagai identitas pada API.
+
+### Rate limit
+
+| Limiter | Batas |
+|---|---|
+| `auth` | 10 / menit / IP |
+| `demo-login` | 30 / menit / IP |
+| `demo-reset` | 6 / menit / user atau IP |
+| `public-browse` | 60 / menit / IP |
+| `search` | 60 / menit / IP |
+| `api` | 60 / menit / user atau IP |
+| `chat` | 120 / menit / user atau IP |
+| `location` | 30 / menit / user atau IP |
+
+---
+
+## Struktur Proyek
+
+```text
+app/
+├── Console/Commands/          # demo:reset, reports:migrate-evidence
+├── Http/
+│   ├── Controllers/
+│   │   ├── Admin/             # dashboard, kategori, banner, laporan
+│   │   ├── Api/V1/            # REST API untuk Flutter
+│   │   ├── Auth/              # Firebase login/logout
+│   │   ├── Demo/              # login persona & reset demo
+│   │   └── ...                # home, produk, chat, order, profil, dll.
+│   ├── Middleware/            # banned, admin, security headers, last seen
+│   └── Requests/              # validasi form
+├── Models/                    # User, Product, Order, Conversation, ...
+├── Notifications/             # NewMessage, OfferDecided
+├── Services/                  # Firebase verifier, image storage, location
+└── Support/                   # ApiResponse, MediaUrl
+
+database/
+├── migrations/                # 34 migrasi
+├── seeders/                   # 7 seeder
+└── factories/
+
+resources/
+├── css/                       # Tailwind + token tema
+├── js/                        # Alpine, chat, upload, lokasi, Firebase
+└── views/                     # Blade (home, products, chat, admin, ...)
+
+routes/
+├── web.php                    # rute web
+└── api.php                    # /api/v1
+
+public/
+├── images/banners/            # banner promo
+├── images/categories/         # ikon kategori
+├── images/production/         # aset contoh produksi
+└── build/                     # hasil Vite (gitignored)
+
 tests/
-├── Feature/                    # Integration tests
-│   └── ExampleTest.php
-├── Unit/                       # Unit tests
-│   └── ExampleTest.php
-├── Pest.php                    # Pest configuration
-└── TestCase.php                # Base test case
-```
-
-### Writing Tests
-
-Example feature test:
-
-```php
-<?php
-
-test('homepage displays welcome message', function () {
-    $response = $this->get('/');
-    
-    $response->assertStatus(200);
-    $response->assertSee('Welcome');
-});
-```
-
-Example unit test:
-
-```php
-<?php
-
-test('user can be created', function () {
-    $user = User::factory()->create();
-    
-    expect($user)->toBeInstanceOf(User::class);
-    expect($user->email)->toBeString();
-});
+├── Feature/                   # 42 file
+└── Unit/                      # 2 file
 ```
 
 ---
 
 ## Deployment
 
-### Production Considerations
+Panduan langkah demi langkah untuk VPS Azure/Ubuntu ada di
+[`PANDUAN-INSTALASI.md`](PANDUAN-INSTALASI.md). Ringkasannya:
 
-#### Environment Configuration
-
-1. Set `APP_ENV=production`
-2. Set `APP_DEBUG=false`
-3. Configure production database credentials
-4. Set up proper mail driver (SMTP, SES, etc.)
-5. Configure cache driver (Redis recommended)
-6. Configure session driver (Redis or database)
-7. Configure queue driver (Redis, SQS, or database)
-
-#### Optimization Commands
+### 1. Prasyarat server
 
 ```bash
-# Cache configuration
-php artisan config:cache
-
-# Cache routes
-php artisan route:cache
-
-# Cache views
-php artisan view:cache
-
-# Optimize autoloader
-composer install --optimize-autoloader --no-dev
-
-# Build production assets
-npm run build
+sudo apt update
+sudo apt install -y nginx mysql-server php8.3-fpm php8.3-cli php8.3-mbstring \
+  php8.3-xml php8.3-curl php8.3-mysql php8.3-zip unzip git
 ```
 
-#### Server Configuration
+Pasang Composer 2 dan Node.js 20/22 sesuai dokumentasi resmi masing-masing.
 
-**Apache Configuration:**
-```apache
-<VirtualHost *:80>
-    DocumentRoot /var/www/repake-laravel/public
-    
-    <Directory /var/www/repake-laravel/public>
-        AllowOverride All
-        Require all granted
-    </Directory>
-</VirtualHost>
+### 2. Ambil kode dan dependensi
+
+```bash
+sudo mkdir -p /var/www/repake
+sudo chown -R "$USER":www-data /var/www/repake
+git clone https://github.com/KenzArz/repake-laravel.git /var/www/repake
+cd /var/www/repake
+
+composer install --no-dev --optimize-autoloader
 ```
 
-**Nginx Configuration:**
+Jangan pernah menjalankan Composer dengan `sudo`.
+
+### 3. Environment produksi
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Wajib di `.env` produksi:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://domain-kamu
+
+DB_DATABASE=repake_db
+DB_USERNAME=repake
+DB_PASSWORD=...
+
+SESSION_SECURE_COOKIE=true
+```
+
+### 4. Database
+
+```bash
+mysql -u root -p -e "CREATE DATABASE repake_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p -e "CREATE USER 'repake'@'localhost' IDENTIFIED BY 'password-kuat';"
+mysql -u root -p -e "GRANT ALL PRIVILEGES ON repake_db.* TO 'repake'@'localhost'; FLUSH PRIVILEGES;"
+
+php artisan migrate --force
+php artisan db:seed --force
+```
+
+Atau impor data siap pakai:
+
+```bash
+mysql -u repake -p repake_db < repake_db.sql
+```
+
+### 5. Storage dan aset
+
+```bash
+php artisan storage:link
+npm ci && npm run build
+rm -f public/hot
+```
+
+### 6. Permission
+
+```bash
+sudo chown -R "$USER":www-data /var/www/repake
+sudo find /var/www/repake -type d -exec chmod 2775 {} \;
+sudo find /var/www/repake -type f -exec chmod 664 {} \;
+sudo chmod -R 775 /var/www/repake/storage /var/www/repake/bootstrap/cache
+```
+
+### 7. Nginx
+
 ```nginx
 server {
     listen 80;
-    server_name example.com;
-    root /var/www/repake-laravel/public;
-
+    server_name repake.example.com;
+    root /var/www/repake/public;
     index index.php;
+
+    client_max_body_size 20M;
+
+    add_header X-Frame-Options "SAMEORIGIN";
+    add_header X-Content-Type-Options "nosniff";
 
     location / {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
     location ~ \.php$ {
-        fastcgi_pass unix:/var/run/php/php8.3-fpm.sock;
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param HTTPS $https if_not_empty;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
-        include fastcgi_params;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
     }
 }
 ```
 
-#### Security Checklist
-
-- [ ] Disable debug mode
-- [ ] Configure proper CORS settings
-- [ ] Set up SSL/TLS certificates
-- [ ] Configure proper file permissions (755 for directories, 644 for files)
-- [ ] Secure storage and bootstrap/cache directories
-- [ ] Configure rate limiting
-- [ ] Set up firewall rules
-- [ ] Configure database connection security
-- [ ] Enable CSRF protection
-- [ ] Implement proper authentication and authorization
-
----
-
-## Contributing
-
-### Git Workflow
-
-#### Branch Naming Convention
-
-- `feature/feature-name` - New features
-- `bugfix/bug-description` - Bug fixes
-- `hotfix/critical-issue` - Critical production fixes
-- `refactor/component-name` - Code refactoring
-- `docs/documentation-update` - Documentation updates
-
-#### Commit Message Convention
-
-Follow the Conventional Commits specification:
-
-```
-<type>(<scope>): <subject>
-
-<body>
-
-<footer>
-```
-
-**Types:**
-- `feat`: New feature
-- `fix`: Bug fix
-- `docs`: Documentation changes
-- `style`: Code style changes (formatting, semicolons, etc.)
-- `refactor`: Code refactoring
-- `test`: Adding or updating tests
-- `chore`: Maintenance tasks
-- `perf`: Performance improvements
-
-**Examples:**
 ```bash
-git commit -m "feat(products): add image upload functionality"
-git commit -m "fix(auth): resolve session timeout issue"
-git commit -m "docs(readme): update installation instructions"
+sudo ln -s /etc/nginx/sites-available/repake /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
 ```
 
-#### Pull Request Process
+`client_max_body_size 20M` harus sejalan dengan `public/.user.ini`
+(`post_max_size=20M`, `upload_max_filesize=6M`).
 
-1. Create a feature branch from `main`
-2. Make your changes
-3. Write or update tests
-4. Ensure all tests pass
-5. Run code formatter (`./vendor/bin/pint`)
-6. Commit changes with conventional commit messages
-7. Push to your fork
-8. Create a pull request with detailed description
-9. Wait for code review
-10. Address review comments
-11. Merge after approval
+### 8. HTTPS
 
-### Code Review Guidelines
+```bash
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d repake.example.com
+```
 
-- Review for functionality, not style (Pint handles style)
-- Check for security vulnerabilities
-- Verify test coverage
-- Ensure documentation is updated
-- Check for performance implications
-- Verify database migrations are reversible
+Setelah HTTPS aktif, pastikan `APP_URL` memakai `https://` dan
+`SESSION_SECURE_COOKIE=true`.
 
----
+### 9. Optimasi
 
-## License
+```bash
+php artisan optimize:clear
+php artisan optimize
+```
 
-This project is open-sourced software licensed under the [MIT License](https://opensource.org/licenses/MIT).
+### 10. Alur update
 
----
+```bash
+cd /var/www/repake
+git pull origin main
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+npm ci && npm run build
+php artisan optimize:clear
+php artisan optimize
+```
 
-## Documentation
+> **Jangan** menjalankan `php artisan migrate:fresh` atau `migrate:refresh` di server
+> berisi data nyata.
 
-### Additional Resources
+### Checklist produksi
 
-- [Installation Guide](#installation) - Step-by-step installation instructions
-- [Theme Documentation](resources/css/theme/README.md) - Theme system guide
-- [Laravel Documentation](https://laravel.com/docs) - Official Laravel documentation
-- [Pest Documentation](https://pestphp.com/docs) - Testing framework documentation
-- [TailwindCSS Documentation](https://tailwindcss.com/docs) - CSS framework documentation
-
-### Project Roadmap
-
-#### Phase 1: Foundation ✅
-- [x] Project setup and configuration
-- [x] Theme system implementation
-- [x] Complete database schema
-- [x] Authentication system (Firebase Google)
-- [x] Basic CRUD operations
-
-#### Phase 2: Core Features ✅
-- [x] Product management with image upload
-- [x] Category management (admin)
-- [x] User profile management
-- [x] Search and filtering
-- [x] Pagination
-
-#### Phase 3: Advanced Features
-- [x] Chat system & tawar harga
-- [x] Favorites functionality
-- [ ] Reporting system (alur admin/solusi laporan)
-- [x] Notifications (pesan & tawaran)
-- [x] Location-based features (deteksi lokasi browser)
-- [ ] API untuk aplikasi Flutter
-
-#### Phase 4: Optimization
-- [ ] Performance optimization
-- [ ] Caching implementation
-- [ ] Queue system for heavy operations
-- [ ] Full test coverage
-- [ ] Security audit
-
-#### Phase 5: Production
-- [ ] Production deployment
-- [ ] Monitoring and logging
-- [ ] Backup strategy
-- [ ] Documentation completion
-- [ ] User training materials
+- [ ] `APP_ENV=production`, `APP_DEBUG=false`
+- [ ] `APP_KEY` terisi
+- [ ] `APP_URL` memakai HTTPS
+- [ ] `SESSION_SECURE_COOKIE=true`
+- [ ] `DEMO_MODE=false`
+- [ ] Database dan user MySQL khusus aplikasi
+- [ ] `php artisan storage:link` sudah dijalankan
+- [ ] `public/hot` tidak ada
+- [ ] `npm run build` sudah dijalankan
+- [ ] Permission `storage/` dan `bootstrap/cache/` benar
+- [ ] Domain produksi terdaftar di Firebase Authorized domains
+- [ ] `client_max_body_size 20M` di Nginx
+- [ ] Backup database terjadwal
 
 ---
 
-## Support
+## Troubleshooting
 
-For issues, questions, or contributions, please refer to the project repository or contact the development team.
+### 1. Gambar produk/banner tidak tampil
 
-**Project Repository:** [GitHub Repository URL]
+```bash
+php artisan storage:link
+php artisan optimize:clear
+curl -I https://domain-kamu/storage/produk/contoh.webp
+```
 
-**Documentation:** [Documentation Site URL]
+Penyebab umum:
 
-**Issue Tracker:** [Issues URL]
+- `storage:link` belum dijalankan.
+- `APP_URL` salah sehingga URL aset menunjuk domain lain.
+- Folder `public/images/production/` belum ada karena kode di server masih versi lama.
+- `public/hot` tertinggal sehingga aset menunjuk ke server Vite.
+
+### 2. Tombol persona demo menghasilkan 404
+
+Pesan toast "Halaman atau data yang Anda cari tidak ditemukan" berarti
+`POST /demo/masuk/{persona}` dibalas 404.
+
+```bash
+php artisan about | grep -i environment
+php artisan tinker --execute="echo app()->environment().' | '.var_export(config('demo.enabled'), true);"
+grep -nE '^(APP_ENV|DEMO_MODE)=' .env
+```
+
+Perbaikan:
+
+```env
+APP_ENV=local
+DEMO_MODE=true
+```
+
+```bash
+php artisan optimize:clear
+php artisan demo:reset --force
+```
+
+Penyebab lain: user persona belum ada di database. `demo:reset` membuatnya.
+
+### 3. `Class "Laravel\Boost\BoostServiceProvider" not found`
+
+Terjadi saat `composer install --no-dev` karena `laravel/boost` hanya ada di
+`require-dev`, tetapi `bootstrap/cache/packages.php` lama masih merujuknya.
+
+```bash
+cd /var/www/repake
+sudo rm -f bootstrap/cache/*.php
+rm -rf vendor
+composer install --no-dev --optimize-autoloader
+```
+
+Jalankan Composer sebagai user pemilik proyek, bukan root.
+
+### 4. `419 Page Expired`
+
+- Pastikan `APP_KEY` terisi.
+- Di HTTPS, set `SESSION_SECURE_COOKIE=true`.
+- Set `APP_URL` sesuai domain yang dibuka.
+- Bersihkan cache: `php artisan optimize:clear`.
+- Pastikan `SESSION_DOMAIN=null` kecuali memakai subdomain.
+
+### 5. Upload gambar gagal (413 / validation)
+
+- Nginx: `client_max_body_size 20M;`
+- PHP-FPM membaca `public/.user.ini`; restart PHP-FPM setelah mengubahnya:
+
+```bash
+sudo systemctl restart php8.3-fpm
+```
+
+- Batas aplikasi: maksimal 3 gambar, 5 MB per gambar, format JPG/PNG/WebP.
+
+### 6. Login Google gagal
+
+- Domain harus terdaftar di Firebase **Authorized domains**.
+- Aplikasi harus diakses lewat HTTPS (kecuali `localhost`).
+- Jangan membatasi API key dengan HTTP referrer bila server memakai key yang sama.
+- Pastikan `FIREBASE_ALLOWED_DOMAINS` mencakup domain email pengguna.
+- Cek `storage/logs/laravel.log` untuk pesan verifikasi token.
+
+### 7. Data demo kembali kosong setelah restart
+
+Instance produksi memakai `DEMO_MODE=false`, sehingga tidak ada persona. Untuk demo:
+
+```bash
+php artisan demo:reset --force
+```
+
+Pastikan tidak ada proses lain yang menjalankan `migrate:fresh` atau mengosongkan tabel.
+
+### 8. Aset lama masih muncul setelah `npm run build`
+
+- Hapus `public/hot`.
+- Jalankan `php artisan optimize:clear`.
+- Hard refresh browser (`Ctrl+Shift+R`).
+- Pastikan `public/build/manifest.json` diperbarui.
+
+### 9. `LazyLoadingViolationException` di non-produksi
+
+`AppServiceProvider` mengaktifkan `Model::preventLazyLoading()` saat bukan produksi.
+Ubah query menjadi eager loading (`with(...)`) atau jalankan dengan `APP_ENV=production`
+untuk melihat perilaku produksi.
 
 ---
 
-**Version:** 1.0.0
+## Kontribusi
 
-**Last Updated:** November 2026
+### Alur branch
 
-**Maintainer:** Development Team
+```text
+main ← feature/nama-fitur
+     ← fix/nama-bug
+     ← refactor/nama-modul
+     ← docs/nama-dokumen
+```
+
+### Commit
+
+Gunakan Conventional Commits:
+
+```text
+feat(products): tambah filter kondisi
+fix(chat): perbaiki unread count
+refactor(seed): samakan preset area COD
+docs(readme): tulis ulang panduan instalasi
+test(order): tambah kasus pembatalan
+```
+
+### Sebelum push
+
+```bash
+./vendor/bin/pint --test
+php artisan test
+npm run build
+```
+
+### Pull request
+
+1. Branch dari `main`.
+2. Sertakan test untuk perubahan perilaku.
+3. Pastikan `pint` dan seluruh test lulus.
+4. Jelaskan perubahan dan cara mengujinya.
+
+---
+
+## Lisensi
+
+Dirilis di bawah [MIT License](https://opensource.org/licenses/MIT).
+
+---
+
+## Kredit
+
+Dibangun untuk kebutuhan pembelajaran dan penilaian mata kuliah Framework Web
+Program Studi Informatika, Universitas Singaperbangsa Karawang.
+
+- Laravel — <https://laravel.com/docs>
+- Pest — <https://pestphp.com/docs>
+- Tailwind CSS — <https://tailwindcss.com/docs>
+- Alpine.js — <https://alpinejs.dev>
+- Firebase — <https://firebase.google.com/docs>
+
+---
+
+**Versi:** 2.0.0 · **Terakhir diperbarui:** Desember 2026
