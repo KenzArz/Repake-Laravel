@@ -155,7 +155,7 @@
                                 </label>
                                 <div class="mt-2 flex flex-wrap gap-2.5">
                                     @php
-                                        $kondisiList = ['Seperti baru', 'Dirawat dengan baik', 'Bekas pakai'];
+                                        $kondisiList = \App\Models\Product::CONDITIONS;
                                         $selectedKondisi = old('kondisi', $product->kondisi);
                                     @endphp
 

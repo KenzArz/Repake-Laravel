@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Api\V1\Concerns\ResolvesViewer;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\BannerResource;
 use App\Http\Resources\CategoryResource;
@@ -17,20 +18,22 @@ use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
+    use ResolvesViewer;
+
     public function __construct(private readonly ProductLocationService $location) {}
 
     public function index(Request $request): JsonResponse
     {
-        $kategori = trim((string) $request->query('kategori', ''));
+        $kategori = array_values(array_filter((array) $request->query('kategori', [])));
 
         $baseQuery = Product::query()
             ->with(['primaryImage', 'user', 'category'])
             ->dijual()
-            ->when($kategori !== '', function (Builder $query) use ($kategori): void {
-                $query->whereHas('category', fn (Builder $q) => $q->where('slug', $kategori));
+            ->when($kategori !== [], function (Builder $query) use ($kategori): void {
+                $query->whereHas('category', fn (Builder $q) => $q->whereIn('slug', $kategori));
             });
 
-        $user = $request->user();
+        $user = $this->viewer($request);
         if ($user !== null) {
             $baseQuery->withExists(['favorites as is_favorite' => fn ($q) => $q->where('user_id', $user->id)]);
         }
@@ -49,7 +52,7 @@ class HomeController extends Controller
         return ApiResponse::success([
             'banners' => BannerResource::collection(Banner::aktif()->get()),
             'categories' => CategoryResource::collection(Category::urut()->get()),
-            'conditions' => ['Baru', 'Seperti baru', 'Dirawat dengan baik', 'Layak pakai'],
+            'conditions' => Product::CONDITIONS,
             'nearby' => ProductResource::collection($nearby),
             'latest' => ProductResource::collection($latest),
             'location' => [

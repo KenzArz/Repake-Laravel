@@ -184,11 +184,7 @@ class ProductController extends Controller
         }
 
         $categories = Category::urut()->get();
-        $kondisiOptions = [
-            'Seperti baru',
-            'Dirawat dengan baik',
-            'Bekas pakai',
-        ];
+        $kondisiOptions = Product::CONDITIONS;
 
         return view('products.index', compact(
             'products',

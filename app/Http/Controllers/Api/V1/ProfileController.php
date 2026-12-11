@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Api\V1\Concerns\ResolvesViewer;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\ProductResource;
@@ -20,6 +21,8 @@ use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
+    use ResolvesViewer;
+
     /**
      * Profil sendiri + statistik ringkas.
      */
@@ -85,8 +88,13 @@ class ProfileController extends Controller
         $user = $this->findSeller($request, $key);
         abort_if($user->is_banned, 404);
 
+        $viewer = $this->viewer($request);
+
         $products = Product::query()
             ->with(['primaryImage', 'user', 'category'])
+            ->when($viewer !== null, fn ($q) => $q->withExists([
+                'favorites as is_favorite' => fn ($f) => $f->where('user_id', $viewer->id),
+            ]))
             ->where('user_id', $user->id)
             ->whereIn('status', [Product::STATUS_DIJUAL, Product::STATUS_TERJUAL])
             ->latest()

@@ -31,6 +31,25 @@ class Product extends Model
     public const STATUS_DITANGGUIHKAN = 'ditangguhkan';
 
     /**
+     * Pilihan kondisi produk yang dipakai form, filter, dan API.
+     *
+     * @var array<int, string>
+     */
+    public const CONDITIONS = ['Seperti baru', 'Dirawat dengan baik', 'Bekas pakai'];
+
+    /**
+     * Status yang tidak boleh muncul di katalog publik.
+     *
+     * @var array<int, string>
+     */
+    public const HIDDEN_STATUSES = [
+        self::STATUS_DRAFT,
+        self::STATUS_DITANGGUIHKAN,
+        self::STATUS_DITINJAU,
+        self::STATUS_TERJUAL,
+    ];
+
+    /**
      * @var array<int, string>
      */
     protected $fillable = [
