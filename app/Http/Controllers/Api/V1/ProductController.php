@@ -194,6 +194,19 @@ class ProductController extends Controller
             ->where('buyer_id', $viewer->id)
             ->exists();
 
+        // Order aktif (menunggu COD) milik pengunjung, baik sebagai pembeli
+        // maupun penjual — dipakai banner status di detail produk.
+        $product->active_order = $viewer === null
+            ? null
+            : Order::query()
+                ->where('product_id', $product->id)
+                ->where(fn ($q) => $q
+                    ->where('buyer_id', $viewer->id)
+                    ->orWhere('seller_id', $viewer->id))
+                ->where('status', Order::STATUS_DISEPAKATI)
+                ->latest('id')
+                ->first();
+
         abort_if(! $isAdmin && ! $isOwner && ! $hasOrder && in_array($product->status, Product::HIDDEN_STATUSES, true), 404);
         abort_if(! $isAdmin && ! $hasOrder && $product->user?->is_banned, 404);
 
