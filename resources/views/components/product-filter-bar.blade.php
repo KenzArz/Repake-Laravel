@@ -2,7 +2,7 @@
     'action' => route('products.index'),
     'target' => 'search-results',
     'categories' => collect(),
-    'kondisiOptions' => ['Seperti baru', 'Dirawat dengan baik', 'Bekas pakai'],
+    'kondisiOptions' => \App\Models\Product::CONDITIONS,
     'activeKota' => '',
     'sortOptions' => [
         'terbaru' => 'Terbaru',

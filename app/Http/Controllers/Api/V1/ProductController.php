@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Controllers\Api\V1\Concerns\ResolvesViewer;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\StoreReportRequest;
@@ -15,6 +16,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Report;
 use App\Models\Review;
+use App\Models\User;
 use App\Services\ProductImageStorage;
 use App\Services\ProductLocationService;
 use App\Services\ProductPublisher;
@@ -30,6 +32,8 @@ use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
+    use ResolvesViewer;
+
     private const DEFAULT_PER_PAGE = 20;
 
     private const MAX_PER_PAGE = 50;
@@ -75,7 +79,7 @@ class ProductController extends Controller
             ->when($maxPrice !== null && $maxPrice !== '' && is_numeric($maxPrice), fn (Builder $qb) => $qb->where('harga', '<=', (int) $maxPrice))
             ->when($negoOnly, fn (Builder $qb) => $qb->where('is_negotiable', true));
 
-        $user = $request->user();
+        $user = $this->viewer($request);
         if ($user !== null) {
             $query->withExists(['favorites as is_favorite' => fn ($qb) => $qb->where('user_id', $user->id)]);
         }
@@ -181,7 +185,7 @@ class ProductController extends Controller
         $product = (clone $baseQuery)->find($id);
         abort_if($product === null, 404);
 
-        $viewer = $request->user();
+        $viewer = $this->viewer($request);
         $isOwner = $viewer !== null && $viewer->id === $product->user_id;
         $isAdmin = $viewer?->isAdmin() ?? false;
 
@@ -190,8 +194,7 @@ class ProductController extends Controller
             ->where('buyer_id', $viewer->id)
             ->exists();
 
-        $hiddenStatuses = [Product::STATUS_DRAFT, Product::STATUS_DITANGGUIHKAN, Product::STATUS_DITINJAU, Product::STATUS_TERJUAL];
-        abort_if(! $isAdmin && ! $isOwner && ! $hasOrder && in_array($product->status, $hiddenStatuses, true), 404);
+        abort_if(! $isAdmin && ! $isOwner && ! $hasOrder && in_array($product->status, Product::HIDDEN_STATUSES, true), 404);
         abort_if(! $isAdmin && ! $hasOrder && $product->user?->is_banned, 404);
 
         if ($viewer !== null) {
@@ -225,6 +228,9 @@ class ProductController extends Controller
         // Produk serupa dari kategori sama.
         $product->setRelation('similar', Product::query()
             ->with(['primaryImage', 'user'])
+            ->when($viewer !== null, fn ($q) => $q->withExists([
+                'favorites as is_favorite' => fn ($f) => $f->where('user_id', $viewer->id),
+            ]))
             ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
             ->whereKeyNot($product->getKey())
             ->dijual()
@@ -262,7 +268,11 @@ class ProductController extends Controller
     public function reviews(Request $request, string $id): JsonResponse
     {
         abort_unless(Str::isUuid($id), 404);
-        $product = Product::query()->findOrFail($id);
+
+        $product = Product::query()->with('user')->find($id);
+        abort_if($product === null, 404);
+
+        $this->ensureProductVisible($product, $this->viewer($request));
 
         $paginated = Review::query()
             ->with('reviewer')
@@ -453,6 +463,22 @@ class ProductController extends Controller
         ]);
 
         return ApiResponse::success(null, 'Laporan Anda berhasil dikirim. Tim RePake akan segera meninjau barang ini.');
+    }
+
+    /**
+     * Aturan visibilitas produk yang sama untuk detail dan ulasan.
+     */
+    private function ensureProductVisible(Product $product, ?User $viewer): void
+    {
+        $isOwner = $viewer !== null && $viewer->id === $product->user_id;
+        $isAdmin = $viewer?->isAdmin() ?? false;
+        $hasOrder = $viewer !== null && Order::query()
+            ->where('product_id', $product->id)
+            ->where('buyer_id', $viewer->id)
+            ->exists();
+
+        abort_if(! $isAdmin && ! $isOwner && ! $hasOrder && in_array($product->status, Product::HIDDEN_STATUSES, true), 404);
+        abort_if(! $isAdmin && ! $hasOrder && $product->user?->is_banned, 404);
     }
 
     private function syncCodArea(Product $product, Request $request): void

@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Product;
 use App\Services\ProductImageStorage;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class StoreProductRequest extends FormRequest
@@ -47,7 +49,7 @@ class StoreProductRequest extends FormRequest
         return [
             'judul' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'exists:categories,id'],
-            'kondisi' => ['required', 'in:Seperti baru,Dirawat dengan baik,Bekas pakai'],
+            'kondisi' => ['required', Rule::in(Product::CONDITIONS)],
             'harga' => ['required', 'integer', 'min:0'],
             'deskripsi' => ['required', 'string', 'min:10'],
             'kota' => ['required', 'string', 'max:255'],

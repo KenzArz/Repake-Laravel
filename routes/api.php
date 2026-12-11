@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ChatController;
+use App\Http\Controllers\Api\V1\CodAreaController;
 use App\Http\Controllers\Api\V1\FavoriteController;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\NotificationController;
@@ -30,6 +31,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
 
     Route::get('/home', [HomeController::class, 'index']);
     Route::get('/categories', [CategoryController::class, 'index']);
+    Route::get('/cod-areas', [CodAreaController::class, 'index']);
 
     Route::get('/products', [ProductController::class, 'index']);
     // Rute statis harus dideklarasikan sebelum wildcard /products/{id}.
@@ -41,7 +43,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function (): void {
 });
 
 // --- Terautentikasi (Sanctum token + akun tidak dibanned) ---
-Route::middleware(['auth:sanctum', 'banned', TouchLastSeen::class])
+Route::middleware(['auth:sanctum', 'banned', TouchLastSeen::class, 'throttle:api'])
     ->prefix('v1')
     ->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -49,7 +51,7 @@ Route::middleware(['auth:sanctum', 'banned', TouchLastSeen::class])
         // Profil & akun
         Route::get('/me', [ProfileController::class, 'index']);
         Route::patch('/me', [ProfileController::class, 'update']);
-        Route::put('/me/location', [ProfileController::class, 'location']);
+        Route::put('/me/location', [ProfileController::class, 'location'])->middleware('throttle:location');
         Route::get('/me/products', [ProfileController::class, 'products']);
         Route::get('/me/reviews', [ProfileController::class, 'reviews']);
 
@@ -71,20 +73,22 @@ Route::middleware(['auth:sanctum', 'banned', TouchLastSeen::class])
         Route::delete('/reviews/{review}', [ReviewController::class, 'destroy']);
 
         // Chat & tawaran
-        Route::get('/chats', [ChatController::class, 'index']);
-        Route::post('/chats', [ChatController::class, 'start']);
-        Route::get('/chats/unread-count', [ChatController::class, 'unreadCount']);
-        // Hapus pesan sebelum wildcard /chats/{conversation}.
-        Route::delete('/chats/messages/{message}', [ChatController::class, 'destroy']);
-        Route::get('/chats/{conversation}', [ChatController::class, 'show']);
-        Route::get('/chats/{conversation}/messages', [ChatController::class, 'poll']);
-        Route::post('/chats/{conversation}/messages', [ChatController::class, 'send']);
-        Route::post('/chats/{conversation}/read', [ChatController::class, 'read']);
-        Route::put('/chats/{conversation}/messages/{message}/offer', [ChatController::class, 'updateOffer']);
-        Route::post('/chats/{conversation}/messages/{message}/cancel', [ChatController::class, 'cancelOffer']);
-        Route::post('/chats/{conversation}/messages/{message}/accept', [ChatController::class, 'acceptOffer']);
-        Route::post('/chats/{conversation}/messages/{message}/reject', [ChatController::class, 'rejectOffer']);
-        Route::post('/chats/{conversation}/sold', [ChatController::class, 'sold']);
+        Route::middleware('throttle:chat')->group(function (): void {
+            Route::get('/chats', [ChatController::class, 'index']);
+            Route::post('/chats', [ChatController::class, 'start']);
+            Route::get('/chats/unread-count', [ChatController::class, 'unreadCount']);
+            // Hapus pesan sebelum wildcard /chats/{conversation}.
+            Route::delete('/chats/messages/{message}', [ChatController::class, 'destroy']);
+            Route::get('/chats/{conversation}', [ChatController::class, 'show']);
+            Route::get('/chats/{conversation}/messages', [ChatController::class, 'poll']);
+            Route::post('/chats/{conversation}/messages', [ChatController::class, 'send']);
+            Route::post('/chats/{conversation}/read', [ChatController::class, 'read']);
+            Route::put('/chats/{conversation}/messages/{message}/offer', [ChatController::class, 'updateOffer']);
+            Route::post('/chats/{conversation}/messages/{message}/cancel', [ChatController::class, 'cancelOffer']);
+            Route::post('/chats/{conversation}/messages/{message}/accept', [ChatController::class, 'acceptOffer']);
+            Route::post('/chats/{conversation}/messages/{message}/reject', [ChatController::class, 'rejectOffer']);
+            Route::post('/chats/{conversation}/sold', [ChatController::class, 'sold']);
+        });
 
         // Notifikasi
         Route::get('/notifications', [NotificationController::class, 'index']);

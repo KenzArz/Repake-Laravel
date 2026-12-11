@@ -12,9 +12,12 @@ class CodArea extends Model
     use HasFactory;
 
     /**
-     * Cache preset lokasi navbar; dibersihkan setiap area berubah.
+     * Cache preset lokasi; dibersihkan setiap area berubah.
+     *
+     * Nilai key dinaikkan saat bentuk data berubah agar cache lama tidak
+     * mengembalikan struktur yang tidak lengkap.
      */
-    public const LOCATION_PRESETS_CACHE_KEY = 'cod_area_location_presets';
+    public const LOCATION_PRESETS_CACHE_KEY = 'cod_area_presets_v2';
 
     /**
      * @var array<int, string>

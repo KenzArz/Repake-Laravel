@@ -674,6 +674,7 @@ Error memakai `{ "message": "...", "errors": {} }`.
 |---|---|
 | Auth | `POST /auth/firebase`, `POST /auth/logout` |
 | Beranda | `GET /home`, `GET /categories` |
+| Lokasi COD | `GET /cod-areas` (opsional `?city=Karawang`) |
 | Produk | `GET /products`, `GET /products/suggestions`, `GET /products/{id}`, `GET /products/{id}/reviews` |
 | Produk (tulis) | `POST /products`, `PUT /products/{id}`, `DELETE /products/{id}`, `POST /products/{id}/report` |
 | Profil | `GET /me`, `PATCH /me`, `PUT /me/location`, `GET /me/products`, `GET /me/reviews` |
@@ -696,9 +697,11 @@ Produk dan penjual memakai UUID sebagai identitas pada API.
 | `demo-reset` | 6 / menit / user atau IP |
 | `public-browse` | 60 / menit / IP |
 | `search` | 60 / menit / IP |
-| `api` | 60 / menit / user atau IP |
+| `api` | 120 / menit / user login, 60 / menit / tamu per IP |
 | `chat` | 120 / menit / user atau IP |
 | `location` | 30 / menit / user atau IP |
+
+Limiter `api` terpasang pada endpoint publik maupun terautentikasi. Endpoint publik tetap menerima header `Authorization` (opsional): token valid mengisi `is_favorite` dan `viewer` tanpa memaksa login, sedangkan tamu tetap mendapat `60` request/menit per IP. Endpoint chat memakai `throttle:chat` dan `PUT /me/location` memakai `throttle:location`.
 
 ---
 
