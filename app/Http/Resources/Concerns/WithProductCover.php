@@ -21,6 +21,13 @@ trait WithProductCover
             return MediaUrl::make($product->primaryImage->path);
         }
 
+        // Chat & beberapa endpoint meng-eager-load `coverImage`, bukan
+        // `primaryImage`. Tanpa cabang ini `cover_image_url` selalu null
+        // sehingga thumbnail produk di aplikasi tampil kosong.
+        if ($product->relationLoaded('coverImage') && $product->coverImage) {
+            return MediaUrl::make($product->coverImage->path);
+        }
+
         if ($product->relationLoaded('images') && $product->images->isNotEmpty()) {
             return MediaUrl::make($product->images->first()->path);
         }

@@ -59,6 +59,16 @@ class ProductDetailResource extends JsonResource
                 'can_review' => (bool) $this->viewer_can_review,
                 'has_order' => (bool) $this->viewer_has_order,
             ],
+            'active_order' => $this->when(
+                isset($this->active_order) && $this->active_order !== null,
+                fn () => [
+                    'id' => $this->active_order->id,
+                    'conversation_id' => $this->active_order->conversation_id,
+                    'status' => $this->active_order->status,
+                    'status_label' => $this->active_order->status_label,
+                    'harga_final' => (int) $this->active_order->harga_final,
+                ],
+            ),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
